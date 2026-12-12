@@ -16,7 +16,7 @@ SITE = V3.parent
 sys.path.insert(0, str(SRC))
 from frames import frames, listing_id  # noqa: E402
 
-VERSION = '32'
+VERSION = '53'
 
 inv = json.loads((SITE / 'data/inventory.json').read_text(encoding='utf-8'))
 cars = inv['cars']
@@ -50,6 +50,9 @@ FEATURED = ('7515494',   # 2019 Audi S5 Sportback, grey (the 911 Targa 4S moved 
             '7511489',   # 2000 Chevrolet Corvette, black
             '7507830',   # 2016 Range Rover Supercharged, white (7 and 8: shown from 1800px, four across)
             '7515500')   # 2000 Porsche 911 Carrera 4, silver
+import os as _os  # noqa: E402
+if _os.environ.get('FLOOR_STRESS'):          # layout testing only: other cars on the floor
+    FEATURED = tuple(_os.environ['FLOOR_STRESS'].split(','))
 LAST = ('7528484',       # BMW M5 CS: shot outdoors; its feed's first photo carries a "SALE PENDING" stamp
         '7515499',       # Jaguar XJL: "SALE PENDING" stamp in the feed
         '7530303',       # Honda Accord Hybrid: shot outdoors against a warehouse wall
@@ -304,35 +307,68 @@ SPREAD_FRAMES = (('3217376-0', 'front three-quarter, on the floor under the sign
                  ('3217376-22', 'Carrera Red leather, seen from the driver’s door'),
                  ('3217376-29', 'steering wheel and instruments'),
                  ('3217376-14', 'the glass roof'))
+# round V: the featured card is built from whatever the listing actually has, so any car can be featured. A row is
+# emitted only when its field exists and parses; nothing is padded with dashes. FEAT_STRESS=<listing id> builds the
+# page with another car featured (its own walk-around photos), for layout testing only.
+import os  # noqa: E402
+SPREAD_ID = os.environ.get('FEAT_STRESS', SPREAD_ID)
 sp = next(c for c in cars if listing_id(c) == SPREAD_ID)
-assert SPREAD_ID not in SALE_PENDING and SPREAD_ID not in FEATURED
+if 'FEAT_STRESS' not in os.environ:
+    assert SPREAD_ID not in SALE_PENDING and SPREAD_ID not in FEATURED
 s_year, s_make, s_model, s_trim = split_name(sp['title'])
-s_eng = re.search(r'(\d\.\dL [HVIW]\d+)', sp['desc']); assert s_eng
-# The listing text says "five speed manual"; the car's own gear-knob photo (3217376-37) shows six. Conflicting sources:
-# only "Manual", which both agree on, is shown (PROVENANCE.md, open items).
-s_box = re.search(r'\b(manual|automatic)\b', sp['desc'], re.I); assert s_box
-s_ext, s_int = [x.strip(' !') for x in sp['color'].split('/')]
-s_own = re.match(r'(\d+)', sp['owners']).group(1)
-spec_rows = [('Mileage', f"{sp['miles']:,}&nbsp;mi"),
-             ('Owners', f"{s_own}{', local' if sp['local'] else ''}"),
-             ('Engine', esc(s_eng.group(1))),
-             ('Transmission', s_box.group(1).capitalize()),
-             ('Exterior', esc(s_ext.replace('-', ' ', 1) if s_ext.startswith('GT-') else s_ext)),
-             ('Interior', esc(s_int[0] + s_int[1:].replace(' Natural Leather', ' natural leather'))),
-             ('Condition', 'Serviced and inspected' if sp['serviced'] else None)]
-FEAT_SPECS = ''.join(f'<div><dt>{k}</dt><dd>{v}</dd></div>' for k, v in spec_rows if v)
+
+
+def feat_rows(c):
+    """Interior, Exterior, Engine, Transmission (art director's order), each only if the listing has it."""
+    rows = []
+    col = (c.get('color') or '').strip(' !')
+    if col and '/' in col and c['title'] not in col:          # some feeds repeat the title in the colour field: skip it
+        ext, inn = [x.strip() for x in col.split('/', 1)]
+        if inn:
+            rows.append(('Interior', esc(inn[0] + inn[1:].replace(' Natural Leather', ' natural leather'))))
+        if ext:
+            rows.append(('Exterior', esc(ext.replace('-', ' ', 1) if ext.startswith('GT-') else ext)))
+    e = re.search(r'(\d\.\dL [HVIW]\d+)', c.get('desc') or '')
+    if e:
+        rows.append(('Engine', esc(e.group(1))))
+    # The Targa's listing says "five speed manual" while its gear-knob photo shows six: only the word both agree on.
+    b = re.search(r'\b(manual|automatic)\b', c.get('desc') or '', re.I)
+    if b:
+        rows.append(('Transmission', b.group(1).capitalize()))
+    return rows
+
+
+spec_rows = feat_rows(sp)
+FEAT_SPECS = ('<dl class="feat__specs">' + ''.join(f'<div><dt>{k}</dt><dd>{v}</dd></div>' for k, v in spec_rows) + '</dl>') if spec_rows else ''   # no list at all when a car has none of the fields
+# the listing's 'serviced' flag is a single line above the actions, not a spec row
+FEAT_COND = '<p class="feat__cond"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Serviced and inspected</p>' if sp['serviced'] else ''
+# the name: year and make on the first line, model and trim on the second; a long name (over 28 characters) is set a step
+# smaller and flows freely, so it stays within three lines at every width
+FEAT_LONG = len(sp['title']) > 28
+FEAT_NAME = (tail(esc(nbh(sp['title']))) if FEAT_LONG else
+             f"{s_year} {esc(nbh(s_make))}<br> {tail(esc(nbh(f'{s_model} {s_trim}'.strip())))}")
+FEAT_NAME_CLS = ' feat__name--long' if FEAT_LONG else ''
+meta = ([f'<span>VIN {esc(sp["vin"])}</span>'] if sp.get('vin') else []) + ([f'<span class="n">{int(sp["miles"]):,}&nbsp;mi</span>'] if sp.get('miles') else [])
+FEAT_VIN_P = f'<p class="feat__vin">{"".join(meta)}</p>' if meta else ''     # VIN · mileage, each only if present
 FEAT_SIZES = '(min-width: 1280px) 770px, (min-width: 768px) 720px, 100vw'   # round S: the photo is capped by height (styles.css --feat-w)
-def fsrc(i): return ', '.join(f'img/feat/{i}-{w}.webp {w}w' for w in (960, 1440, 2048))
+if 'FEAT_STRESS' in os.environ:      # another car: its own walk-around frames from img/car
+    SPREAD_FRAMES = tuple((i, f'photo {n + 1}') for n, i in enumerate(frames(sp)))
+    def fsrc(i): return ', '.join(f'img/car/{i}-{w}.webp {w}w' for w in (640, 960, 1280))
+    def fone(i): return f'img/car/{i}-960.webp'
+    def tsrc(i): return f'img/car/{i}-640.webp'
+else:
+    def fsrc(i): return ', '.join(f'img/feat/{i}-{w}.webp {w}w' for w in (960, 1440, 2048))
+    def fone(i): return f'img/feat/{i}-1440.webp'
+    def tsrc(i): return f'img/feat/{i}-t-240.webp'
 feat_stage, feat_thumbs = [], []
 for j, (i, what) in enumerate(SPREAD_FRAMES):
-    assert (V3 / f'img/feat/{i}-1440.webp').exists(), 'run prep_images.py g'
     alt = f'{sp["title"]}: {what}'
     if j == 0:
-        feat_stage.append(f'<img class="feat__f is-on" src="img/feat/{i}-1440.webp" srcset="{fsrc(i)}" sizes="{FEAT_SIZES}" width="2048" height="1536" alt="{esc(alt)}" loading="lazy" decoding="async">')
+        feat_stage.append(f'<img class="feat__f is-on" src="{fone(i)}" srcset="{fsrc(i)}" sizes="{FEAT_SIZES}" width="2048" height="1536" alt="{esc(alt)}" loading="lazy" decoding="async">')
     else:
         feat_stage.append(f'<img class="feat__f" data-srcset="{fsrc(i)}" sizes="{FEAT_SIZES}" width="2048" height="1536" alt="{esc(alt)}" aria-hidden="true" decoding="async">')
     feat_thumbs.append(f'<li><button class="feat__t" type="button" aria-pressed="{"true" if j == 0 else "false"}"{"" if j == 0 else " tabindex=\"-1\""}>'
-                       f'<img src="img/feat/{i}-t-240.webp" srcset="img/feat/{i}-t-240.webp 240w, img/feat/{i}-t-480.webp 480w" sizes="(min-width: 768px) 160px, 64px" width="240" height="180" alt="" loading="lazy" decoding="async">'
+                       f'<img src="{tsrc(i)}" width="240" height="180" alt="" loading="lazy" decoding="async">'
                        f'<span class="sr">Photo {j + 1} of {len(SPREAD_FRAMES)}: {esc(what)}</span></button></li>')
 
 # ---------- the floor's search bar (round I). Every option comes from the listings, with its count; the button goes to
@@ -479,9 +515,9 @@ rep = {
     'CARDS': ''.join(cards), 'TABS': tabs, 'TYPES': types, 'REV_LEAD': REV_LEAD, 'REV_CARDS': REV_CARDS,
     'REV_COUNT': str(REV_COUNT), 'REV_RATING': REV_RATING, 'REV_FETCHED': fmt(REV_FETCHED),
     'YEARS': options(years, 'yr'), 'MAKES': options(MAKES, 'mk'), 'YEAR_TOP': str(YEAR_TOP),
-    'FEAT_STAGE': ''.join(feat_stage), 'FEAT_THUMBS': ''.join(feat_thumbs), 'FEAT_SPECS': FEAT_SPECS,
-    'FEAT_URL': esc(sp['url']), 'FEAT_NAME1': f'{s_year} {esc(s_make)}', 'FEAT_NAME2': f'{esc(s_model)} {esc(s_trim)}'.replace(' ', '&nbsp;'),
-    'FEAT_PRICE': money(sp['price']), 'FEAT_VIN': esc(sp['vin']), 'FEAT_TITLE': esc(sp['title']),
+    'FEAT_STAGE': ''.join(feat_stage), 'FEAT_THUMBS': ''.join(feat_thumbs), 'FEAT_SPECS': FEAT_SPECS, 'FEAT_COND': FEAT_COND,
+    'FEAT_URL': esc(sp['url']), 'FEAT_NAME': FEAT_NAME, 'FEAT_NAME_CLS': FEAT_NAME_CLS,
+    'FEAT_PRICE': money(int(sp['price'])), 'FEAT_VIN_P': FEAT_VIN_P, 'FEAT_TITLE': esc(sp['title']),
     'STATEMENT': STATEMENT,
     'S_MAKE': S_MAKE, 'S_MODEL': S_MODEL, 'S_BODY': S_BODY, 'S_PRICE': S_PRICE, 'S_YEAR': S_YEAR, 'INV': INV,
     'SHOP_BODY': SHOP_BODY, 'SHOP_MAKES': SHOP_MAKES, 'MK_DUR': MK_DUR, 'SERVICED': str(SERVICED),

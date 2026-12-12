@@ -108,48 +108,33 @@ html.m-hero-go .hero .ctas > :nth-child(2) { animation: m-rise-in var(--m-dur-he
   html.m-hero-go .hero .h1 .ln__i { animation-name: m-line-rise; }
 }
 
-/* on scroll: the photo moves slower than the page, the headline block drifts up a little faster and fades late.
-   Scroll-driven CSS only; where it is not supported the hero simply scrolls. No pin, nothing delays the floor. */
+/* on scroll: the hero stays put and the floor rises over it like a sheet (the grammar of the video break).
+   The hero is sticky for exactly its own height: it is the first child of <main>, the floor follows it in the normal
+   flow, so the page is as tall as the static layout and the first price sits where it always did; nothing holds.
+   As the floor's top edge travels from the bottom of the screen to under the header, a black veil over the hero rises
+   to .78 by three quarters of the travel (the floor's own view timeline, shared through <main>), the photo drifts up 3% beneath it, and once the
+   sheet has passed above the headline block the block leaves the accessibility tree and focus order (visibility),
+   then the whole hero; scrolling back up restores both. The floor's ground, z-index and top edge are the designer's
+   (styles.css). Reduced motion, or no scroll-driven CSS: no sticky, no veil, the hero scrolls away normally (a sticky
+   hero that could not hide itself would stay behind every later section). */
+:root { --m-frame-r: clamp(14px, 1.25vw, 20px); }     /* a framed plane's corner radius: the Sell glass pane uses it */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    html.js .hero { view-timeline: --m-hero block; }
-    html.js .hero__media { animation: m-hero-par linear both; animation-timeline: --m-hero; animation-range: exit 0% exit 100%; }
-    html.js .hero__copy { animation: m-hero-out linear both; animation-timeline: --m-hero; animation-range: exit 0% exit 75%; }
+    .hero { position: sticky; top: 0; }
+    .hero::after {                                       /* the veil: above photo, scrim and copy, under nothing else */
+      content: ''; position: absolute; inset: 0; z-index: 3; pointer-events: none; background: #000; opacity: 0;
+    }
+    main { timeline-scope: --m-floor; }
+    .floor { view-timeline: --m-floor block; }
+    .hero::after { animation: m-veil linear both; animation-timeline: --m-floor; animation-range: entry 0% entry 75%; }
+    .hero__media { animation: m-sink linear both; animation-timeline: --m-floor; animation-range: entry 0% entry 100%; }
+    .hero__in { animation: m-gone linear both; animation-timeline: --m-floor; animation-range: entry 0% entry 80%; }
+    .hero { animation: m-gone linear both; animation-timeline: --m-floor; animation-range: entry 0% entry 100%; }
   }
 }
-@keyframes m-hero-par { to { transform: translate3d(0, 22%, 0); } }
-@keyframes m-hero-out { 45% { opacity: 1; } to { opacity: 0; transform: translate3d(0, -12vh, 0); } }
-
-/* the hero frames itself in (landscape, 1024 up): over the first --m-pin of scroll the full-bleed photo holds still
-   and becomes an inset panel (margins and rounded corners grow, the page's black shows around it); then it scrolls
-   away with the parallax above. The hold is a translate equal to the scroll, paid for by a margin below the hero that
-   exists from the first paint: nothing shifts, LCP is untouched. The photo slides left by the side margin as the panel
-   insets, so the red sign keeps its own distance from the panel's edge and is never cropped. Reversible, native
-   scroll, CSS only; without scroll timelines or with reduced motion the hero is full-bleed and simply scrolls. */
-:root {
-  --m-pin: 20svh;                                   /* the hold: a fifth of a screen, as long as the frame-in needs */
-  --m-frame: clamp(18px, 1.75vw, 32px);             /* side, top and bottom margin of the panel */
-  --m-frame-r: clamp(14px, 1.25vw, 20px);           /* its corner radius */
-}
-@supports (animation-timeline: scroll()) {
-  @media (prefers-reduced-motion: no-preference) and (min-width: 1024px) and (orientation: landscape) {
-    html.js .hero {
-      margin-bottom: var(--m-pin);
-      animation: m-frame-hold linear both; animation-timeline: scroll(root); animation-range: 0px var(--m-pin);
-    }
-    html.js .hero__media {
-      animation: m-frame-media linear both, m-hero-par linear both;
-      animation-timeline: scroll(root), --m-hero;
-      animation-range: 0px var(--m-pin), exit var(--m-pin) exit 100%;
-    }
-    html.js .hero__copy { animation-range: exit var(--m-pin) exit 75%; }
-  }
-}
-@keyframes m-frame-hold {
-  from { translate: 0 0; clip-path: inset(0 0 0 0 round 0px); }
-  to   { translate: 0 var(--m-pin); clip-path: inset(var(--m-frame) var(--m-frame) var(--m-frame) var(--m-frame) round var(--m-frame-r)); }
-}
-@keyframes m-frame-media { from { translate: 0 0; } to { translate: calc(-1 * var(--m-frame)) 0; } }
+@keyframes m-veil { to { opacity: .78; } }
+@keyframes m-sink { to { translate: 0 -3%; } }
+@keyframes m-gone { 0%, 99.9% { visibility: visible; } 100% { visibility: hidden; } }
 
 /* ---------- headings: real rendered lines, revealed in reading order.
    motion.js wraps the lines only for the length of the reveal, then restores the original markup.
@@ -219,6 +204,11 @@ html.m-hero-go .hero .ctas > :nth-child(2) { animation: m-rise-in var(--m-dur-he
 /* ---------- the logo band: one quiet fade, opacity only (its track is already moving; never transform it) */
 .m-f { opacity: 0; }
 .m-f.is-in { opacity: 1; transition: opacity var(--m-dur-5) var(--m-ease-fade) var(--d, 0ms); }
+
+/* ---------- a decorative layer that belongs to a module (the featured glow, ::before): it fades in with the module and
+   returns to the designer's own opacity, never transformed */
+.m-g::before { transition: opacity var(--m-dur-5) var(--m-ease-fade) var(--d, 0ms); }
+@media (prefers-reduced-motion: no-preference) { .m-g:not(.is-in)::before { opacity: 0; } }
 
 /* ---------- the map pin lands on the showroom once, as the band arrives */
 .map__pin.m-p { opacity: 0; transform: translate(-50%, calc(-100% - 28px)); }

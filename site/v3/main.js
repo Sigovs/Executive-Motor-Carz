@@ -11,10 +11,13 @@
   /* ---------- header: transparent over the hero; solid black once the hero's bottom edge passes under it */
   const hdr = $('#hdr');
   const hero = $('.hero');
+  const floorTop = $('#floor');
   let ticking = false;
   const setHdr = () => {
     ticking = false;
-    const s = hero.getBoundingClientRect().bottom <= hdr.offsetHeight ? 'solid' : 'top';
+    // the floor's top edge, not the hero's bottom: the hero may stay pinned while the floor rises over it (motion.css)
+    const edge = floorTop ? floorTop.getBoundingClientRect().top : hero.getBoundingClientRect().bottom;
+    const s = edge <= hdr.offsetHeight ? 'solid' : 'top';
     if (hdr.dataset.s !== s) hdr.dataset.s = s;
   };
   addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(setHdr); } }, { passive: true });

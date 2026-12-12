@@ -258,21 +258,24 @@
        below swaps the large photo with a slow crossfade (spread.js). Every spec line is a field of its listing. -->
   <section class="feat" id="featured" aria-labelledby="feat-h">
     <div class="g feat__g">
-      <h2 class="h2 feat__h" id="feat-h">Featured&nbsp;car.</h2>
+      <div class="feat__mod">
+      <h2 class="feat__h" id="feat-h">Featured car</h2>
       <div class="feat__box">
       <div class="feat__media" data-feat>
         <div class="feat__stage">{{FEAT_STAGE}}</div>
         <ul class="feat__thumbs" aria-label="Photos of the {{FEAT_TITLE}}">{{FEAT_THUMBS}}</ul>
       </div>
-      <div class="feat__info">
-        <h3 class="feat__name" id="feat-car">{{FEAT_NAME1}}<br> {{FEAT_NAME2}}</h3>
+      <div class="feat__info"><div class="feat__in">
+        <h3 class="feat__name{{FEAT_NAME_CLS}}" id="feat-car">{{FEAT_NAME}}</h3>
         <p class="feat__price"><span class="sr">Price </span>{{FEAT_PRICE}}</p>
-        <p class="feat__vin">VIN {{FEAT_VIN}}</p>
-        <dl class="feat__specs">{{FEAT_SPECS}}</dl>
+        {{FEAT_VIN_P}}
+        {{FEAT_SPECS}}
+        {{FEAT_COND}}
         <div class="ctas feat__ctas">
           <a class="btn btn--red" href="{{FEAT_URL}}">View this car</a>
           <a class="lnk lnk--d" href="tel:+18475493333">Call (847) 549&#8209;3333</a>
         </div>
+      </div></div>
       </div>
       </div>
     </div>

@@ -237,7 +237,7 @@ html:not(.js) .hdr { position: absolute; }      /* no script, no state switch: t
 }
 /* portrait: the sign sits top-left over the S 580 (measured: x 6-70%, y 10-19% of the photo at 390; x 8-48% at 768) */
 @media (orientation: portrait) and (max-width: 1100px) { .hero__media { --bloom-x: 38%; --bloom-y: 14%; --bloom-w: 50%; --bloom-h: 12%; } }
-.hero__in { position: relative; display: grid; align-items: start; padding-top: calc(var(--hdr) + clamp(28px, 7vh, 96px)); padding-bottom: var(--s12); }
+.hero__in { position: relative; display: grid; align-items: center; padding-top: var(--hdr); padding-bottom: 3svh; }   /* round V: the copy block on the vertical centre of the hero below the header (a 3% upward optical bias) */
 .hero__copy { max-width: 760px; }
 .hero__lead { margin-top: var(--s5); max-width: 24em; font-size: var(--fs-lead); line-height: 1.45; color: var(--ink-1); }
 .ctas { display: flex; flex-wrap: wrap; gap: var(--s3); margin-top: var(--s7); }
@@ -253,12 +253,10 @@ html:not(.js) .hdr { position: absolute; }      /* no script, no state switch: t
 /* landscape tablets 1024-1279: a seven-column block, buttons side by side and the type links on one line, all of it set
    in the dark band above the row of cars (the yellow car's roof starts at about 52% of the height) */
 @media (min-width: 1024px) and (max-width: 1279px) and (orientation: landscape) {
-  .hero__in { padding-top: calc(var(--hdr) + var(--s3)); }
   .hero .h1 { font-size: clamp(44px, 4.7vw, 60px); }
   .hero__copy { max-width: 680px; }
   .hero__lead { max-width: none; margin-top: var(--s4); }
-  .ctas { flex-direction: row; align-items: center; max-width: none; margin-top: var(--s5); }
-  .ctas .btn { padding: 0 28px; }
+  .hero .ctas { margin-top: var(--s5); }      /* the buttons stay stacked (column, from the rule above): side by side, the second sat on the yellow car once the copy was centred */
 }
 
 /* portrait (phones and tablets): the listed S 580 under the sign. The photo runs most of the screen and fades into the
@@ -281,12 +279,22 @@ html:not(.js) .hdr { position: absolute; }      /* no script, no state switch: t
 }
 
 /* ---------- 2 · the floor: dark, large, one grade on every photo (prep_images.py listing_grade) */
+/* round W: the floor is an opaque sheet that rises over the pinned hero (as Reviews covers the video break), so it paints
+   its own ground and sits above the hero. The sign's light is inside the sheet: three soft blobs on the sign's side,
+   around the heading and the search bar, each reaching zero well below the sheet's top edge (no tint starts at the edge;
+   the edge itself is the ground and a 1px hairline). One light per section; the grain lies over it. */
 .floor {
-  position: relative; isolation: isolate; color: var(--ink-1); padding: var(--s12) 0 var(--sec);
+  position: relative; z-index: 2; isolation: isolate; color: var(--ink-1); padding: var(--s13) 0 var(--sec);
+  border-top: 1px solid var(--line-2);
   background:
-    radial-gradient(120% 55% at 82% 0%, rgb(var(--red-glow) / .07), transparent 65%) top / 100% 40% no-repeat,   /* .07: pure red glows hotter than the old crimson; at .10 it read maroon-brown */
-    radial-gradient(60% 40% at 50% 20%, rgb(var(--lite) / .045), transparent 70%),
+    radial-gradient(ellipse 26% 190px at 82% 260px, rgb(var(--sign-glow) / .1), transparent 100%),
+    radial-gradient(ellipse 18% 140px at 68% 330px, rgb(var(--sign-glow) / .06), transparent 100%),
+    radial-gradient(ellipse 13% 110px at 91% 200px, rgb(var(--lite) / .03), transparent 100%),
+    radial-gradient(60% 30% at 50% 26%, rgb(var(--lite) / .045), transparent 70%),
     var(--n-1);
+}
+@media (max-width: 767px) {
+  .floor { background: radial-gradient(ellipse 50% 150px at 78% 230px, rgb(var(--sign-glow) / .07), transparent 100%), radial-gradient(60% 30% at 50% 26%, rgb(var(--lite) / .045), transparent 70%), var(--n-1); }
 }
 .floor__head { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--s4) var(--s7); flex-wrap: wrap; }
 .floor__meta { display: flex; align-items: center; flex-wrap: wrap; gap: 0 var(--s6); font-size: var(--fs-meta); color: var(--ink-2); font-weight: 500; }
@@ -436,8 +444,8 @@ html:not(.js) .walk::after { display: none; }
 /* round T: quiet tiles. No panel, no fill: a faint hairline on the floor's ground, the car at (never above) its native
    size on a common baseline with a soft contact shadow, the label and count close beneath, everything on the centre
    axis. Resting: dimmed (car .75, label in the secondary ink); hover / focus: full strength, the hairline brightens.
-   Nothing moves. Tiles are capped at 300px wide, so at 2560 a small car never sits in a huge empty tile. */
-.shop__bodies { grid-template-columns: repeat(4, minmax(0, 300px)); }
+   Nothing moves. The row spans the content width; the car keeps its native size in a wide, low tile. */
+.shop__bodies { grid-template-columns: repeat(4, minmax(0, 1fr)); }   /* the full content width, aligned with the heading and the link above */
 @media (max-width: 1023px) { .shop__bodies { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .shop__tile {
   display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
@@ -517,20 +525,35 @@ html.js .mk.is-in .mk__track { will-change: transform; }
    the height the module may take (66% of the viewport, capped at 660px), so heading and module fit one screen at every
    desktop size and the module never stretches across a wide column. */
 .feat {
-  --feat-h: min(66svh, 660px); --thumb-h: 76px;
+  --feat-h: clamp(560px, 70svh, 700px); --thumb-h: clamp(76px, 4.8vw, 92px); --card-w: clamp(440px, 27vw, 520px);   /* round V: one size up, between the first and the compact versions */
   --feat-w: calc((var(--feat-h) - var(--thumb-h) - var(--s2)) * 4 / 3);
-  position: relative; isolation: isolate; padding: var(--s12) 0; border-top: 1px solid var(--line-1);
+  position: relative; isolation: isolate; overflow-x: clip; padding: var(--s11) 0 var(--s13); border-top: 1px solid var(--line-1);   /* the module's light may reach the screen edge, never past it */
   background:
-    radial-gradient(34% 46% at 24% 58%, rgb(var(--lite) / .07), transparent 70%),
-    radial-gradient(26% 8% at 24% 94%, rgb(var(--lite) / .06), transparent 70%),
-    linear-gradient(180deg, var(--n-2), var(--n-1));
+    linear-gradient(180deg, var(--n-2), var(--n-1));   /* the light is the module's own pool (.feat__mod::before) */
 }
-.feat__h { margin-bottom: var(--s8); }
-.feat__box { grid-column: content; display: grid; grid-template-columns: minmax(0, var(--feat-w)) minmax(380px, 500px); gap: var(--gut); align-items: stretch; justify-content: start; }
-.feat__media { min-width: 0; }
+/* the one centred section title: white caps, centred on the module's axis, a step below the display headings */
+.feat .feat__h { margin-bottom: 36px; text-align: center; font-size: clamp(30px, 2.2vw, 40px); font-weight: 700; line-height: 1.1; letter-spacing: .03em; text-transform: uppercase; color: var(--ink-1); }   /* a title again: white, centred, caps, below the display headings */
+/* round U: the module keeps its natural width (photo + card) and is centred in the content column; the heading sits on
+   the module's own left edge, so heading and module read as one block */
+.feat__mod { position: relative; grid-column: content; width: min(100%, calc(var(--feat-w) + var(--gut) + var(--card-w))); margin-inline: auto; }
+/* light pooling under the module: four soft blobs of different size, offset and strength (the sign's crimson and one warm
+   neutral lobe), wider than tall, reaching further out on the photo side and below. Every blob reaches zero inside the
+   layer's box, and the box stays inside the section, so no edge can show. Static; the section's grain lies over it. */
+.feat__mod::before {
+  content: ''; position: absolute; z-index: -1; pointer-events: none;
+  top: 8%; bottom: -64px; left: -11%; right: -7%;
+  background:
+    radial-gradient(ellipse 34% 40% at 36% 58%, rgb(var(--sign-glow) / .12), transparent 100%),
+    radial-gradient(ellipse 30% 30% at 62% 68%, rgb(var(--sign-glow) / .08), transparent 100%),
+    radial-gradient(ellipse 22% 30% at 24% 44%, rgb(var(--lite) / .05), transparent 100%),
+    radial-gradient(ellipse 22% 24% at 74% 40%, rgb(var(--sign-glow) / .05), transparent 100%);
+  filter: blur(24px);
+}
+.feat__box { display: grid; grid-template-columns: minmax(0, var(--feat-w)) minmax(0, var(--card-w)); gap: var(--gut); align-items: stretch; }
+.feat__media { min-width: 0; display: flex; flex-direction: column; }   /* if a card's content is taller than the photo block, the strip grows */
 .feat__info {
-  min-width: 0; display: flex; flex-direction: column;
-  position: relative; padding: 28px; background: var(--surf-raised); border: 1px solid var(--line-2); border-radius: var(--r); box-shadow: var(--surf-hi);
+  min-width: 0; display: flex; flex-direction: column; justify-content: center;
+  position: relative; padding: clamp(44px, 2.9vw, 56px); background: var(--surf-raised); border: 1px solid var(--line-2); border-radius: var(--r); box-shadow: var(--surf-hi);
 }
 .feat__stage { position: relative; aspect-ratio: 4 / 3; overflow: hidden; border-radius: var(--r); background: var(--n-2); }
 .feat__f {
@@ -540,46 +563,58 @@ html.js .mk.is-in .mk__track { will-change: transform; }
 .feat__f.is-on { opacity: 1; }
 .feat__f.is-under { z-index: 1; }
 .feat__f.is-top { z-index: 2; }
-.feat__thumbs { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--s2); margin-top: var(--s2); }
+.feat__thumbs { flex: 1 1 auto; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-template-rows: minmax(var(--thumb-h), 1fr); gap: var(--s2); margin-top: var(--s2); }
+.feat__thumbs li { display: flex; }
 html:not(.js) .feat__thumbs { display: none; }
 .feat__t {
-  position: relative; display: block; width: 100%; height: var(--thumb-h); padding: 0; overflow: hidden; cursor: pointer;
+  position: relative; display: block; width: 100%; height: auto; min-height: var(--thumb-h); padding: 0; overflow: hidden; cursor: pointer;
   border: 0; border-radius: var(--r); background: var(--n-2);
 }
-.feat__t img { width: 100%; height: 100%; object-fit: cover; opacity: .5; transition: opacity var(--t-fast) var(--ease); }
+.feat__t img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .5; transition: opacity var(--t-fast) var(--ease); }
 .feat__t:hover img { opacity: .85; }
 .feat__t[aria-pressed="true"] img { opacity: 1; }
 .feat__t::after { content: ''; position: absolute; inset: 0; border-radius: var(--r); box-shadow: inset 0 0 0 2px transparent; transition: box-shadow var(--t-fast) var(--ease); }
 .feat__t[aria-pressed="true"]::after { box-shadow: inset 0 0 0 2px var(--ink-1); }
-.feat__name, .feat__price { font-size: clamp(28px, 2.3vw, 42px); line-height: 1.05; letter-spacing: -.03em; }
+.feat__name, .feat__price { font-size: clamp(32px, 2.3vw, 44px); line-height: 1.08; letter-spacing: -.025em; }
 .feat__name { font-weight: 700; }
+.feat__name--long { font-size: clamp(26px, 1.75vw, 34px); }   /* long names: a step smaller, at most three lines */
 .feat__price { margin-top: var(--s2); font-weight: 400; font-variant-numeric: tabular-nums; }
-.feat__vin { margin-top: var(--s1); font-size: var(--fs-small); color: var(--ink-2); font-variant-numeric: tabular-nums; letter-spacing: .02em; }
-/* the specs: two columns of label-over-value cells that share the card's free height; only true listing fields */
-.feat__specs {
-  flex: 1 1 auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(44px, 1fr); column-gap: var(--s5);
-  margin: var(--s4) 0; border-top: 1px solid var(--line-2);
-}
-.feat__specs div { display: flex; flex-direction: column; justify-content: center; gap: 2px; padding-block: var(--s2); border-bottom: 1px solid var(--line-2); min-width: 0; }
-.feat__specs dt { font-size: var(--fs-small); color: var(--ink-2); font-weight: 500; line-height: 1.25; }
-.feat__specs dd { font-size: var(--fs-ui); font-weight: 500; color: var(--ink-1); line-height: 1.25; }
+.feat__vin { margin-top: var(--s1); display: flex; flex-wrap: wrap-reverse; gap: 0 .5em; font-size: var(--fs-small); color: var(--ink-2); font-variant-numeric: tabular-nums; letter-spacing: .02em; }   /* VIN · mileage; if they cannot share a line, mileage sits above */
+.feat__vin span + span::before { content: '\00b7'; margin-right: .5em; }
+/* the specs (round V): one ruled list, label left, value right, built only from the fields the listing has. A long value
+   wraps under itself, right-aligned, and the row grows; if label and value cannot share a line the value drops to its
+   own line for that row only. Rule for height: the card's content is centred vertically, so any spare height (a car with
+   fewer fields) adds equally above and below; if a car's content is taller than the photo block, the card sets the
+   height and the photo's thumbnail strip grows to match. Nothing is ever clipped. */
+.feat__specs { flex: none; display: flex; flex-direction: column; margin: var(--s6) 0 var(--s5); border-top: 1px solid var(--line-2); }
+.feat__specs div { flex: none; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 2px var(--s4); min-height: clamp(46px, 2.7vw, 52px); padding-block: 8px; border-bottom: 1px solid var(--line-2); }
+.feat__specs dt { flex: 0 0 auto; font-size: clamp(14px, .8vw, 15px); color: var(--ink-2); font-weight: 500; line-height: 1.3; }
+.feat__specs dd { flex: 1 1 0; min-width: 45%; text-align: right; font-size: clamp(15px, .85vw, 16px); font-weight: 500; color: var(--ink-1); line-height: 1.3; overflow-wrap: anywhere; }
+.feat__cond { display: flex; align-items: center; gap: var(--s2); margin-bottom: var(--s4); font-size: var(--fs-small); font-weight: 500; color: var(--ink-2); }
+.feat__cond svg { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .feat__ctas { align-items: center; flex-wrap: nowrap; gap: var(--s3) var(--s6); margin-top: 0; }
+.feat__in { display: contents; }
 /* 1024-1279: one column, the photo and the card the same width, the card's head and specs side by side */
 @media (max-width: 1279px) {
-  .feat__box { grid-template-columns: minmax(0, 680px); }
-  .feat__info { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); column-gap: var(--s7); align-items: start; }
-  .feat__name, .feat__price, .feat__vin, .feat__ctas { grid-column: 1; }
+  .feat__mod { width: min(100%, 760px); }
+  .feat__box { grid-template-columns: minmax(0, 1fr); }
+  .feat__info { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); column-gap: var(--s7); align-items: start; padding: 40px; }
+  .feat__name, .feat__price, .feat__vin, .feat__cond, .feat__ctas { grid-column: 1; }
+  .feat__cond { margin: var(--s5) 0 0; }
   .feat__ctas { margin-top: var(--s6); flex-wrap: wrap; }
   .feat__specs { grid-column: 2; grid-row: 1 / span 5; margin: 0; }
 }
 @media (max-width: 767px) {
   .feat { padding: var(--s10) 0; border-top: 0; }
-  .feat__h { margin-bottom: var(--s6); }
-  .feat__box { grid-column: full; grid-template-columns: minmax(0, 1fr); row-gap: var(--s5); }
+  .feat .feat__h { margin-bottom: var(--s6); font-size: 26px; }
+  .feat__mod::before { left: -4%; right: -4%; bottom: -40px; }
+  .feat__mod { grid-column: full; width: auto; }
+  .feat__h { margin-inline: var(--pad); }
+  .feat__box { grid-template-columns: minmax(0, 1fr); row-gap: var(--s5); }
   .feat__stage { border-radius: 0; }
   .feat__thumbs { padding-inline: var(--pad); }
   .feat__t { height: auto; aspect-ratio: 1; }               /* six across at 390 stay at least 44px tall */
-  .feat__info { display: flex; margin-inline: var(--pad); padding: var(--s6) var(--s5); }
+  .feat__info { display: flex; margin-inline: var(--pad); padding: 24px; }
   .feat__specs { margin: var(--s5) 0; }
   .feat__ctas { flex-wrap: wrap; }
   .feat__ctas .btn { flex: 1 1 100%; }
@@ -779,7 +814,7 @@ html.js .fld__i--plain.is-enhanced { display: none; }
 .rev {
   --stage: max(560px, 100svh); position: relative; z-index: 2; margin-top: calc(-1 * var(--stage));
   color: var(--ink-1); padding: var(--sec) 0; isolation: isolate;
-  background: radial-gradient(35% 55% at 14% 32%, rgb(var(--lite) / .06), transparent 70%), var(--n-2);
+  background: radial-gradient(35% 46% at 14% 38%, rgb(var(--lite) / .06), transparent 70%), var(--n-2);   /* the pool ends inside the sheet (no cut at its top) */
 }
 /* the neon seams (exactly two on the page: this sheet's top edge and the footer's): a 1px tube, brightest at the centre,
    and its light cast onto the surface below it only, never over the video or a photo */
@@ -811,10 +846,17 @@ html.js .fld__i--plain.is-enhanced { display: none; }
 .rev__more { font-size: var(--fs-meta); font-weight: 600; color: var(--ink-2); }
 .rev__ctl { display: flex; gap: var(--s3); }
 .rev__rail {
-  grid-column: content-start / full-end; min-width: 0;
+  /* edge to edge like the logo band: the rail spans the section; its start padding puts the first card on the content
+     grid line at rest, and a fade lives in each side margin, so a card at rest is crisp and a card passing out
+     either side dissolves into the ground. The right fade is a little wider, and the end padding matches it, so the
+     last card ("370 reviews") lands clear of it at the end of the scroll. */
+  --m: max(var(--pad), calc((100% - var(--maxw)) / 2));
+  --fr: calc(var(--m) + 40px);
+  grid-column: full; min-width: 0;
   overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none;
-  padding-block: var(--s2); padding-right: var(--pad); scroll-padding-inline: 0;
-  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 140px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 140px), transparent);
+  padding-block: var(--s2); padding-inline: var(--m) var(--fr); scroll-padding-inline: var(--m) var(--fr);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 var(--m), #000 calc(100% - var(--fr)), transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 var(--m), #000 calc(100% - var(--fr)), transparent 100%);
 }
 .rev__rail::-webkit-scrollbar { display: none; }
 .rev__rail:focus-visible { outline: 2px solid var(--ink-1); outline-offset: 2px; }
@@ -851,7 +893,7 @@ html.js .fld__i--plain.is-enhanced { display: none; }
   .rev__score .lnk { margin-top: var(--s5); }
   .rev__card { --card: min(82vw, 340px); padding: var(--s6); min-height: 280px; }
   .rev__all { padding: var(--s6); }
-  .rev__rail { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 48px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 48px), transparent); }
+  .rev__rail { --fr: calc(var(--m) + 24px); }
 }
 
 /* ---------- 7 · about: one statement at display size on the dark ground (motion.js may scrub its words from dim to

@@ -188,9 +188,11 @@
     { sel: '.floor__head', head: 'h2', rise: [':scope > :not(h2)'] },
     { sel: '#search', self: 'm-r' },                                             // the search bar rises as one bar
     { sel: '#cars > *', self: 'm-c', row: true },
-    { sel: '.shop__top', head: '.shop__h', rise: ['.shop__eye, .shop__line', '.shop__all-btn'] },
+    { sel: '.shop__eye', self: 'm-f' },                                          // the eyebrow fades in place: rising, it would cross the heading
+    { sel: '.shop__top', head: '.shop__h', rise: ['.shop__line', '.shop__all-btn'] },
     { sel: '.shop__bodies > li', self: 'm-r', row: true },                       // rows rise, the stagger capped at three steps
     { sel: '.mk__vp', self: 'm-f' },                                             // the logo band: one quiet fade; its track already moves
+    { sel: '.feat__mod', self: 'm-g' },                                          // its glow (::before) fades in with the module
     { sel: '.feat__g', head: '.feat__h' },                                       // the section heading wipes in first
     { sel: '.feat__stage', self: 'm-o' },                                        // then the module arrives together: the photo
     { sel: '.feat__thumbs', self: 'm-r' },                                       // opens, its thumbs rise with it,
@@ -228,7 +230,7 @@
     });
   });
 
-  const classes = ['m-h', 'm-r', 'm-o', 'm-c', 'm-p', 'm-f', 'is-in', 'is-split', 'will-m'];
+  const classes = ['m-h', 'm-r', 'm-o', 'm-c', 'm-p', 'm-f', 'm-g', 'is-in', 'is-split', 'will-m'];
   const clean = (g) => {
     clearTimeout(g.timer);
     const all = [g.el, ...g.parts.map(([e]) => e)];
