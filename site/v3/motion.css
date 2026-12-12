@@ -112,9 +112,10 @@ html.m-hero-go .hero .ctas > :nth-child(2) { animation: m-rise-in var(--m-dur-he
    The hero is sticky for exactly its own height: it is the first child of <main>, the floor follows it in the normal
    flow, so the page is as tall as the static layout and the first price sits where it always did; nothing holds.
    As the floor's top edge travels from the bottom of the screen to under the header, a black veil over the hero rises
-   to .78 by three quarters of the travel (the floor's own view timeline, shared through <main>), the photo drifts up 3% beneath it, and once the
-   sheet has passed above the headline block the block leaves the accessibility tree and focus order (visibility),
-   then the whole hero; scrolling back up restores both. The floor's ground, z-index and top edge are the designer's
+   to black at the top and .8 at the foot (slowly at first; the floor's own view timeline, shared through <main>) and the photo drifts up 3% beneath it.
+   The copy block does not wait to be cut: from the first pixel of scroll it drifts up and fades, and is gone (then
+   hidden from focus and the accessibility tree) before the sheet's edge reaches its lowest line; at the end of the
+   cover the whole hero is hidden too. Scrolling back up reverses all of it. The floor's ground, z-index and top edge are the designer's
    (styles.css). Reduced motion, or no scroll-driven CSS: no sticky, no veil, the hero scrolls away normally (a sticky
    hero that could not hide itself would stay behind every later section). */
 :root { --m-frame-r: clamp(14px, 1.25vw, 20px); }     /* a framed plane's corner radius: the Sell glass pane uses it */
@@ -122,17 +123,30 @@ html.m-hero-go .hero .ctas > :nth-child(2) { animation: m-rise-in var(--m-dur-he
   @media (prefers-reduced-motion: no-preference) {
     .hero { position: sticky; top: 0; }
     .hero::after {                                       /* the veil: above photo, scrim and copy, under nothing else */
-      content: ''; position: absolute; inset: 0; z-index: 3; pointer-events: none; background: #000; opacity: 0;
+      content: ''; position: absolute; inset: 0; z-index: 3; pointer-events: none; opacity: 0;
+      background: linear-gradient(180deg, #000 0%, #000 30%, rgb(0 0 0 / .8) 100%);   /* denser at the top: the sign sinks too */
     }
     main { timeline-scope: --m-floor; }
     .floor { view-timeline: --m-floor block; }
-    .hero::after { animation: m-veil linear both; animation-timeline: --m-floor; animation-range: entry 0% entry 75%; }
+    .hero::after { animation: m-veil linear both; animation-timeline: --m-floor; animation-range: entry 0% entry 80%; }
     .hero__media { animation: m-sink linear both; animation-timeline: --m-floor; animation-range: entry 0% entry 100%; }
-    .hero__in { animation: m-gone linear both; animation-timeline: --m-floor; animation-range: entry 0% entry 80%; }
+    /* the copy leaves ahead of the sheet: it drifts up --m-copy-d and fades over the first --m-copy-end of scroll, which
+       motion.js sets per layout so the fade is complete while the sheet's edge is still below the block (fallback 15svh) */
+    .hero__copy {
+      animation: m-copy-out linear both; animation-timeline: scroll(root);
+      animation-range: 0px var(--m-copy-end, 15svh);
+    }
     .hero { animation: m-gone linear both; animation-timeline: --m-floor; animation-range: entry 0% entry 100%; }
   }
 }
-@keyframes m-veil { to { opacity: .78; } }
+/* the veil starts slowly, so the copy's exit is the first thing you notice, then the room sinks into the dark */
+@keyframes m-veil { 0% { opacity: 0; } 30% { opacity: .2; } 100% { opacity: 1; } }   /* top 1, foot .8 */
+@keyframes m-copy-out {
+  0%      { opacity: 1; translate: 0 0; visibility: visible; }
+  85%     { opacity: 0; }
+  99.9%   { visibility: visible; }
+  100%    { opacity: 0; translate: 0 calc(-1 * var(--m-copy-d, 100px)); visibility: hidden; }
+}
 @keyframes m-sink { to { translate: 0 -3%; } }
 @keyframes m-gone { 0%, 99.9% { visibility: visible; } 100% { visibility: hidden; } }
 

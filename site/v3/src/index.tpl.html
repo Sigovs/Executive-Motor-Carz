@@ -262,7 +262,11 @@
       <h2 class="feat__h" id="feat-h">Featured car</h2>
       <div class="feat__box">
       <div class="feat__media" data-feat>
-        <div class="feat__stage">{{FEAT_STAGE}}</div>
+        <div class="feat__stage">{{FEAT_STAGE}}
+          <button class="feat__nav feat__nav--prev" type="button" aria-label="Previous photo" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 6-6 6 6 6"/></svg></button>
+          <button class="feat__nav feat__nav--next" type="button" aria-label="Next photo" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 6 6 6-6 6"/></svg></button>
+          <p class="sr" aria-live="polite" data-feat-live></p>
+        </div>
         <ul class="feat__thumbs" aria-label="Photos of the {{FEAT_TITLE}}">{{FEAT_THUMBS}}</ul>
       </div>
       <div class="feat__info"><div class="feat__in">

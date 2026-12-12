@@ -429,6 +429,32 @@
     groups.forEach((g) => { if (g.done && g.timer) now(g); });
   });
 
+  /* ======================================================================================================== hero copy exit
+     The copy block must be gone before the rising floor reaches its lowest line. The sheet's edge sits at
+     (hero height - scroll); the block's bottom sits at (its layout bottom - the drift so far). Solving for the moment
+     they would meet, less a margin, gives the scroll length of the fade: long on wide screens where the copy sits high,
+     short on phones where it sits low. Measured from layout (offsets), so the scroll position never feeds back. */
+  const heroBox = $('.hero');
+  const heroCopy = heroBox && $('.hero__copy', heroBox);
+  if (heroCopy) {
+    const copyExit = () => {
+      let y = 0;
+      for (let e = heroCopy; e && e !== heroBox; e = e.offsetParent) y += e.offsetTop;
+      const bottom = y + heroCopy.offsetHeight;
+      const H = heroBox.offsetHeight;
+      const vh = innerHeight;
+      const D = Math.min(140, Math.max(80, vh * 0.12));          // the drift: 80-140px, by screen height
+      const gap = H - bottom;                                     // block bottom to the sheet's starting edge
+      const end = Math.max(48, Math.min(vh * 0.45, gap + D - 24));
+      heroBox.style.setProperty('--m-copy-d', `${Math.round(D)}px`);
+      heroBox.style.setProperty('--m-copy-end', `${Math.round(end)}px`);
+    };
+    copyExit();
+    if (document.fonts) document.fonts.ready.then(copyExit);
+    let ct = 0;
+    addEventListener('resize', () => { cancelAnimationFrame(ct); ct = raf(copyExit); });
+  }
+
   /* ======================================================================================================== the break
      With scroll-driven animation the exit is pure CSS (motion.css). Without it, the same exit plays by time when the
      sheet's edge passes a line: reversible, never scrubbed. */
