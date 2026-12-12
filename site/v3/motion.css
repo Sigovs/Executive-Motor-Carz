@@ -21,7 +21,9 @@
   --m-dur-step: 450ms; /* the walk-around, one manual step (prev / next, arrow keys) */
   --m-dur-fade: 700ms; /* the walk-around slideshow crossfade, and the return to the lead frame */
   --m-dur-hurry: 90ms; /* an interrupted crossfade lands this fast before the next begins */
-  --m-dur-move: 700ms; /* things changing place: cards in the filter, the tab bar; the photo's hover scale */
+  --m-dur-move: 700ms; /* things changing place: cards in the filter, the tab bar */
+  --m-dur-lift: 450ms;      /* a card lifting under the pointer: card, photo scale, arrows, CTA all on this (styles.css --lift-in) */
+  --m-dur-lift-out: 340ms;  /* ... and settling back, a little quicker (--lift-out) */
   --m-dwell:    500ms; /* resting on a photo this long starts its slideshow; passing across starts nothing */
   --m-hold:    2200ms; /* each slideshow frame holds this long */
   --m-dur-3: 560ms;    /* layout change: cards moving in the filter, the tab bar, media fading in */
@@ -272,11 +274,15 @@ html.m-hero-go .hero .ctas > :nth-child(2) { animation: m-rise-in var(--m-dur-he
 .walk__btn:focus-visible { outline: none; }
 .walk__btn:focus-visible::before { outline: 2px solid var(--white); outline-offset: 2px; }
 @media (hover: hover) and (pointer: fine) {
-  .walk__btn { display: inline-flex; }
-  .car:hover .walk__btn, .car:focus-within .walk__btn { opacity: 1; }
+  .walk__btn { display: inline-flex; transition: opacity var(--m-dur-lift-out) var(--m-ease-out); }
+  .car:hover .walk__btn, .car:focus-within .walk__btn { opacity: 1; transition-duration: var(--m-dur-lift); }
 }
-/* the photo's quiet hover scale keeps the floor's calm tempo */
-.walk__f img { transition-duration: var(--m-dur-move); }
+/* the photo's hover scale moves with the card's lift: one timing for the whole card (in --m-dur-lift, out a little quicker) */
+.walk__f img { transition: transform var(--m-dur-lift-out) var(--m-ease-out); }
+.car:hover .walk__f img, .car:focus-within .walk__f img { transition-duration: var(--m-dur-lift); }
+/* the search bar's filter chip and "Clear all" arrive with a quick quiet fade when a filter is set (no reveal) */
+.search__chip, .search__clear { transition: opacity var(--m-dur-2) var(--m-ease-ui), display var(--m-dur-2) allow-discrete; }
+@starting-style { .search__chip:not([hidden]), .search__clear:not([hidden]) { opacity: 0; } }
 
 /* ---------- the search bar's lists open quietly: a short fade and a 6px drop (closing is instant) */
 @media (prefers-reduced-motion: no-preference) {

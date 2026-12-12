@@ -16,7 +16,7 @@ SITE = V3.parent
 sys.path.insert(0, str(SRC))
 from frames import frames, listing_id  # noqa: E402
 
-VERSION = '74'
+VERSION = '78'
 
 inv = json.loads((SITE / 'data/inventory.json').read_text(encoding='utf-8'))
 cars = inv['cars']

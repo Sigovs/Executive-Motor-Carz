@@ -197,7 +197,7 @@
     { sel: '.feat__stage', self: 'm-o' },                                        // then the module arrives together: the photo
     { sel: '.feat__thumbs', self: 'm-r' },                                       // opens, its thumbs rise with it,
     { sel: '.feat__info', self: 'm-c' },                                         // the card rises as one piece
-    { sel: '.sell__copy', head: 'h2', rise: ['.sell__lead'] },                  // the full-bleed photo stays still
+    { sel: '.sell__copy', head: 'h2', rise: ['.sell__lead', '.sell__steps'] },  // heading wipes, lead rises, the steps rise as one beat; the photo stays still
     { sel: '.sell__panel', self: 'm-r' },
     { sel: '.vb__copy', head: '.vb__h', rise: ['.vb__lead, .ctas'] },
     { sel: '.rev__score', head: '.rev__num', rise: [':scope > :not(.rev__num)'] },

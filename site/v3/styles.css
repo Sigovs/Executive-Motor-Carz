@@ -167,7 +167,13 @@ html:not(.js) .hdr { position: absolute; }      /* no script, no state switch: t
 .trust a { color: var(--ink-2); text-decoration: none; display: inline-flex; align-items: center; gap: var(--s3); min-height: 44px; }
 .trust a:hover { color: var(--ink-1); }
 .trust__sep { width: 1px; height: 20px; background: var(--line-2); }
-.trust__mark { display: block; width: auto; height: 40px; border-radius: 3px; }     /* 40px: the "ACCREDITED BUSINESS" lettering reads at 1:1 */
+.trust__mark { display: block; width: auto; height: 40px; border-radius: 3px; }
+/* round Z: the Google unit pairs with the BBB unit: Google's own four-colour G on a light plate as tall as the BBB mark,
+   then the rating as our text */
+.trust__plate { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; flex: none; border-radius: 3px; background: #fff; }
+.trust__plate img { display: block; width: 24px; height: 24px; }
+@media (max-width: 1599px) { .hdr .trust__count { display: none; } }   /* the review count drops before the marks do */
+img.rev__g { display: inline-block; width: 18px; height: 18px; vertical-align: -3px; margin: 0 2px; }   /* img only: div.rev__g is the reviews grid */     /* 40px: the "ACCREDITED BUSINESS" lettering reads at 1:1 */
 .trust__award { display: block; width: 96px; height: 40px; }      /* the slot's footprint, used only once it holds the mark */
 .trust__award[hidden] { display: none; }
 .trust--sheet { flex-direction: column; align-items: flex-start; gap: var(--s2); }   /* the menu stacks the pair: no hairline */
@@ -188,9 +194,9 @@ html:not(.js) .hdr { position: absolute; }      /* no script, no state switch: t
 .hdr__icon svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .hdr__icon:hover { background: var(--fill-hover); }
 /* where the marks would crowd the nav or the logo (measured gap under 80px), the marks drop first: 1180-1339 with the nav,
-   768-859 beside the logo (the phone menu still carries them) */
-@media (min-width: 1180px) and (max-width: 1339px), (min-width: 768px) and (max-width: 859px) { .hdr .trust { display: none; } }
-@media (min-width: 768px) and (max-width: 859px) { .hdr__tel { margin-left: auto; } }
+   768-899 beside the logo (the phone menu still carries them); with the Google unit the first range is 1180-1365 */
+@media (min-width: 1180px) and (max-width: 1365px), (min-width: 768px) and (max-width: 899px) { .hdr .trust { display: none; } }
+@media (min-width: 768px) and (max-width: 899px) { .hdr__tel { margin-left: auto; } }
 @media (max-width: 1179px) {
   .nav { display: none; }
   .hdr .trust { margin-left: auto; }
