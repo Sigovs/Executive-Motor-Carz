@@ -1,0 +1,550 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Executive Motor Carz | Pre-owned luxury cars in Lake Forest, IL</title>
+<meta name="description" content="Boutique pre-owned luxury dealer in Lake Forest, Illinois. {{COUNT}} cars on the floor, each with its price, mileage and history in plain sight. Transparent, fair pricing.">
+<meta name="theme-color" content="#110f0f">
+<link rel="icon" href="../assets/sourced/logo/emc-favicon-mark-100x100.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100,400..800&display=swap" rel="stylesheet">
+<link rel="preload" as="image" media="(orientation: landscape), (min-width: 1101px)" imagesrcset="{{HERO_SRCSET}}" imagesizes="100vw" fetchpriority="high">
+<link rel="preload" as="image" media="(orientation: portrait) and (max-width: 1100px)" imagesrcset="img/hero-cand-s580-1440.webp 1440w, img/hero-cand-s580-2048.webp 2048w" imagesizes="100vw" fetchpriority="high">
+<link rel="stylesheet" href="styles.css?v={{V}}">
+<link rel="stylesheet" href="motion.css?v={{V}}">
+<script>
+/* js on. The hero entrance hides its text from the very first paint (no flash of final text, then a jump) only when
+   motion is allowed; the starter right after the hero runs it. If that never happens, the text shows after 2.5s. */
+(function (r) {
+  r.classList.add('js');
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  r.classList.add('m-hero');
+  setTimeout(function () { if (!r.classList.contains('m-hero-go')) r.classList.remove('m-hero'); }, 2500);
+})(document.documentElement);
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<!-- One icon set for the car cards: 24px grid, 1.6 stroke, round joins, drawn for this page. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-miles" viewBox="0 0 24 24"><path d="M4.6 17.5a8.5 8.5 0 1 1 14.8 0"/><path d="m12 13.5 3.6-4"/><circle cx="12" cy="13.5" r="1.3"/></symbol>
+  <symbol id="i-owner" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M4.8 19.5c1.2-3.4 4-5.2 7.2-5.2s6 1.8 7.2 5.2"/></symbol>
+  <symbol id="i-body" viewBox="0 0 24 24"><path d="M3.5 15.5v-2.8l2-4.2a2 2 0 0 1 1.8-1.1h9.4a2 2 0 0 1 1.8 1.1l2 4.2v2.8"/><path d="M3.5 15.5h17"/><circle cx="7.5" cy="16.5" r="1.8"/><circle cx="16.5" cy="16.5" r="1.8"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M7 3.5h7l4 4v13H7z"/><path d="M14 3.5v4h4"/><path d="m9.6 14 1.9 1.9 3.4-3.6"/></symbol>
+  <symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.7 4.2a4.6 4.6 0 0 0-4.4 6.1l-5.8 5.8a1.8 1.8 0 0 0 2.5 2.5l5.8-5.8a4.6 4.6 0 0 0 6.1-4.4l-2.6 2.6-2.6-.6-.6-2.6Z"/></symbol>
+</svg>
+
+<header class="hdr" id="hdr" data-s="top">
+  <div class="wrap hdr__in">
+    <a class="brand" href="./" aria-label="Executive Motor Carz, home">
+      <img src="../assets/sourced/logo/emc-logo@2x-416x80.png" alt="Executive Motor Carz" width="166" height="32">
+    </a>
+    <p class="trust"><a href="{{GURL}}">{{REV_RATING}} Google</a><span class="trust__sep" aria-hidden="true"></span><a class="trust__bbb" href="{{BBB}}" aria-label="BBB Accredited Business, A+ rating"><img class="trust__mark" src="img/bbb-mark-149x56.png" width="149" height="56" alt=""><span aria-hidden="true">A+ rating</span></a><!-- reserved: the "Top Rated" mark, once the client supplies the official artwork (which award is not yet known) --><span class="trust__award" hidden></span></p>
+    <nav class="nav" aria-label="Main">
+      <a href="./" aria-current="page">Home</a>
+      <a href="#floor">Inventory</a>
+      <a href="#sell">Sell Your Car</a>
+      <a href="#financing">Financing</a>
+      <a href="#visit">Contact Us</a>
+    </nav>
+    <a class="btn btn--line btn--sm hdr__tel" href="tel:+18475493333">(847) 549-3333</a>
+    <a class="hdr__icon hdr__call" href="tel:+18475493333" aria-label="Call (847) 549-3333">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.2 3.5h3.2l1.6 4.1-2 1.3a10.3 10.3 0 0 0 6.1 6.1l1.3-2 4.1 1.6v3.2a1.2 1.2 0 0 1-1.2 1.2A15.4 15.4 0 0 1 5 4.7a1.2 1.2 0 0 1 1.2-1.2Z"/></svg>
+    </a>
+    <button class="hdr__icon burger" type="button" aria-expanded="false" aria-controls="sheet">
+      <span class="sr">Menu</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg>
+    </button>
+  </div>
+</header>
+
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Menu" hidden>
+  <div class="wrap sheet__top">
+    <img src="../assets/sourced/logo/emc-logo@2x-416x80.png" alt="" width="146" height="28">
+    <button class="hdr__icon sheet__close" type="button"><span class="sr">Close menu</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+  </div>
+  <nav class="wrap sheet__nav" aria-label="Menu">
+    <a href="./" aria-current="page">Home</a>
+    <a href="#floor">Inventory</a>
+    <a href="#sell">Sell Your Car</a>
+    <a href="#financing">Financing</a>
+    <a href="#visit">Contact Us</a>
+  </nav>
+  <div class="wrap sheet__foot">
+    <a class="btn btn--red" href="tel:+18475493333">Call (847) 549-3333</a>
+    <p class="trust trust--sheet"><a href="{{GURL}}">{{REV_RATING}} Google, {{REV_COUNT}} reviews</a><span class="trust__sep" aria-hidden="true"></span><a class="trust__bbb" href="{{BBB}}" aria-label="BBB Accredited Business, A+ rating"><img class="trust__mark" src="img/bbb-mark-149x56.png" width="149" height="56" alt=""><span aria-hidden="true">A+ rating</span></a></p>
+  </div>
+</div>
+
+<main id="main">
+
+  <!-- 1 · Their room. Desktop: their Facebook cover, the floor under the red sign. Portrait: the listed S 580 under the
+       same sign. Both are the dealer's own photographs (PROVENANCE.md). -->
+  <section class="hero" aria-labelledby="hero-h">
+    <picture class="hero__media">
+      <source media="(orientation: portrait) and (max-width: 1100px)" srcset="img/hero-cand-s580-1440.webp 1440w, img/hero-cand-s580-2048.webp 2048w" sizes="100vw" width="2048" height="1536">
+      <img src="{{HERO_SRC}}" srcset="{{HERO_SRCSET}}" sizes="100vw" {{HERO_WH}} fetchpriority="high"
+           alt="{{HERO_ALT}}">
+    </picture>
+    <div class="hero__scrim" aria-hidden="true"></div>
+    <div class="wrap hero__in">
+      <div class="hero__copy">
+        <h1 class="h1" id="hero-h">Pre&#8209;owned<br> luxury,<br class="bm"> priced<br class="bd"> in<br class="bm"> plain&nbsp;sight.</h1>
+        <p class="hero__lead">A boutique showroom in Lake Forest,&nbsp;Illinois.</p>
+        <div class="ctas">
+          <a class="btn btn--red" href="https://executivemotorcarz.com/inventory">See all {{COUNT}} cars</a>
+          <a class="btn btn--line" href="#sell">Sell your car</a>
+        </div>
+      </div>
+    </div>
+  </section>
+  <script>
+  /* The hero entrance starter (timing and states in motion.css). It does not wait for the deferred scripts: it starts
+     when the photo has a decoded frame and the type face is in, or after 300ms, whichever comes first. The headline
+     is split into its rendered lines for the length of the entrance and restored to this exact markup afterwards. */
+  (function () {
+    var r = document.documentElement;
+    if (!r.classList.contains('m-hero')) return;
+    var h = document.getElementById('hero-h');
+    var img = document.querySelector('.hero__media img');
+    var html = h.innerHTML;
+    var started = false;
+    var split = function () {
+      var words = [], frag = document.createDocumentFragment();
+      Array.prototype.slice.call(h.childNodes).forEach(function (n) {
+        if (n.nodeType !== 3) { frag.appendChild(n.cloneNode()); return; }
+        n.data.split(/([ \t\n\r]+)/).forEach(function (t) {
+          if (!t) return;
+          if (/^[ \t\n\r]+$/.test(t)) { frag.appendChild(document.createTextNode(t)); return; }
+          var s = document.createElement('span'); s.textContent = t; words.push(s); frag.appendChild(s);
+        });
+      });
+      var w = h.getBoundingClientRect().width;
+      while (h.firstChild) h.removeChild(h.firstChild);
+      h.appendChild(frag);
+      var lines = [], top = null;
+      for (var i = 0; i < words.length; i++) {
+        var rs = words[i].getClientRects();
+        if (rs.length !== 1) { h.innerHTML = html; return false; }
+        if (top === null || Math.abs(rs[0].top - top) > 4) { lines.push([]); top = rs[0].top; }
+        lines[lines.length - 1].push(words[i].textContent);
+      }
+      h.style.width = w + 'px';
+      while (h.firstChild) h.removeChild(h.firstChild);
+      lines.forEach(function (l, k) {
+        var ln = document.createElement('span'), inner = document.createElement('span');
+        ln.className = 'ln'; inner.className = 'ln__i'; inner.style.setProperty('--li', k); inner.textContent = l.join(' ');
+        ln.appendChild(inner); h.appendChild(ln);
+        if (k < lines.length - 1) h.appendChild(document.createTextNode(' '));   // the accessible text keeps its spaces
+      });
+      return true;
+    };
+    // At rest the headline keeps its line spans (identical layout): re-creating the text would repaint it as a new,
+    // larger LCP candidate seconds later. The original markup comes back only when the width changes.
+    var vw = innerWidth;
+    var restore = function () { if (h.innerHTML !== html) { h.innerHTML = html; } h.style.width = ''; };
+    var finish = function () {
+      h.style.width = '';
+      r.classList.remove('m-hero', 'm-hero-go', 'm-hero-split');
+    };
+    var go = function () {
+      if (started || !r.classList.contains('m-hero')) return;     // the safety already showed the text: leave it
+      started = true;
+      if (split()) r.classList.add('m-hero-split');
+      r.classList.add('m-hero-go');
+      setTimeout(finish, 2600);                                   // after the photo's settle; every part is at rest
+      addEventListener('resize', function () {
+        if (innerWidth === vw) return;
+        vw = innerWidth;
+        restore();
+        r.classList.remove('m-hero', 'm-hero-go', 'm-hero-split');
+      });
+    };
+    var ready = [];
+    if (img) ready.push(img.decode ? img.decode().catch(function () {}) : Promise.resolve());
+    if (document.fonts) ready.push(document.fonts.ready);
+    Promise.all(ready).then(go);
+    setTimeout(go, 300);
+  })();
+  </script>
+
+  <!-- 2 · The floor: the peak. Six cars, newest listings first; each card is a walk-around of that car's own photos. -->
+  <section class="floor" id="floor" aria-labelledby="floor-h">
+    <div class="wrap">
+      <div class="floor__head">
+        <h2 class="h2" id="floor-h">Walk the&nbsp;floor.</h2>
+        <p class="floor__meta"><span>{{COUNT}} cars · updated {{DATE}}</span> <a class="lnk" href="https://executivemotorcarz.com/inventory">Full inventory <span aria-hidden="true">→</span></a></p>
+      </div>
+      <!-- The search bar: every option and count comes from the listings (build.py). Changing a choice filters the cards
+           here; the button opens the dealer's own inventory search with the same choices (parameters verified). Without
+           scripts the bar is not shown; the Shop by links below go straight to the dealer's filtered inventory. -->
+      <form class="search" id="search" action="{{INV}}" method="get" role="search" aria-label="Search the cars on the floor" hidden>
+        <div class="search__row">
+          <div class="fld search__fld" data-lb data-key="make">
+            <label class="fld__l" id="smL">Make<input class="fld__i fld__i--plain" type="text" id="sm" name="sm" value="" hidden></label>
+            <div class="lb" hidden>
+              <div class="fld__i lb__btn" role="combobox" tabindex="0" id="smC" aria-labelledby="smL smC" aria-haspopup="listbox" aria-expanded="false" aria-controls="smList"><span class="lb__v" data-ph="Any make">Any make</span><svg class="lb__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></div>
+              <ul class="lb__list" role="listbox" id="smList" aria-labelledby="smL" tabindex="-1" hidden>{{S_MAKE}}</ul>
+            </div>
+          </div>
+          <div class="fld search__fld" data-lb data-key="model">
+            <label class="fld__l" id="sdL">Model<input class="fld__i fld__i--plain" type="text" id="sd" name="sd" value="" hidden></label>
+            <div class="lb" hidden>
+              <div class="fld__i lb__btn" role="combobox" tabindex="0" id="sdC" aria-labelledby="sdL sdC" aria-haspopup="listbox" aria-expanded="false" aria-controls="sdList"><span class="lb__v" data-ph="Any model">Any model</span><svg class="lb__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></div>
+              <ul class="lb__list" role="listbox" id="sdList" aria-labelledby="sdL" tabindex="-1" hidden>{{S_MODEL}}</ul>
+            </div>
+          </div>
+          <div class="fld search__fld" data-lb data-key="body">
+            <label class="fld__l" id="sbL">Body type<input class="fld__i fld__i--plain" type="text" id="sb" name="sb" value="" hidden></label>
+            <div class="lb" hidden>
+              <div class="fld__i lb__btn" role="combobox" tabindex="0" id="sbC" aria-labelledby="sbL sbC" aria-haspopup="listbox" aria-expanded="false" aria-controls="sbList"><span class="lb__v" data-ph="Any type">Any type</span><svg class="lb__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></div>
+              <ul class="lb__list" role="listbox" id="sbList" aria-labelledby="sbL" tabindex="-1" hidden>{{S_BODY}}</ul>
+            </div>
+          </div>
+          <div class="fld search__fld" data-lb data-key="price">
+            <label class="fld__l" id="spL">Price<input class="fld__i fld__i--plain" type="text" id="sp" name="sp" value="" hidden></label>
+            <div class="lb" hidden>
+              <div class="fld__i lb__btn" role="combobox" tabindex="0" id="spC" aria-labelledby="spL spC" aria-haspopup="listbox" aria-expanded="false" aria-controls="spList"><span class="lb__v" data-ph="Any price">Any price</span><svg class="lb__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></div>
+              <ul class="lb__list" role="listbox" id="spList" aria-labelledby="spL" tabindex="-1" hidden>{{S_PRICE}}</ul>
+            </div>
+          </div>
+          <div class="fld search__fld" data-lb data-key="year">
+            <label class="fld__l" id="syL">Year<input class="fld__i fld__i--plain" type="text" id="sy" name="sy" value="" hidden></label>
+            <div class="lb" hidden>
+              <div class="fld__i lb__btn" role="combobox" tabindex="0" id="syC" aria-labelledby="syL syC" aria-haspopup="listbox" aria-expanded="false" aria-controls="syList"><span class="lb__v" data-ph="Any year">Any year</span><svg class="lb__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></div>
+              <ul class="lb__list" role="listbox" id="syList" aria-labelledby="syL" tabindex="-1" hidden>{{S_YEAR}}</ul>
+            </div>
+          </div>
+          <a class="btn btn--red search__go" href="{{INV}}" data-base="{{INV}}"><span>Search <span class="n" data-count>{{COUNT}}</span>&nbsp;<span data-noun>cars</span></span></a>
+        </div>
+        <p class="search__meta"><span id="searchStatus" aria-live="polite"></span><button class="search__clear" type="button" hidden>Clear all</button></p>
+      </form>
+      <p class="sr" id="walkHint">Left and right arrow keys walk around the car.</p>
+      <ul class="cars" id="cars">{{CARDS}}</ul>
+      <div class="floor__empty" id="floorEmpty" hidden>
+        <p class="floor__emptyH">Nothing on the floor matches all of&nbsp;that.</p>
+        <p>Change one of the choices, or call us and tell us what you are looking&nbsp;for.</p>
+        <div class="floor__emptyA">
+          <a class="btn btn--red" href="tel:+18475493333">Call (847) 549&#8209;3333</a>
+          <button class="btn btn--line search__clear" type="button">Clear all choices</button>
+          <a class="lnk" href="{{INV}}">See all {{COUNT}} cars <span aria-hidden="true">→</span></a>
+        </div>
+      </div>
+      <p class="sr" aria-live="polite" id="floorLive"></p>
+      <!-- 2b · Shop by: one tile per body type (a cut-out of that body type), then the makes band below. Each sets the search
+           bar above and returns to the cards; without scripts each opens the dealer's filtered inventory. Counts are
+           computed by the build. -->
+      <div class="shop" id="shop">
+        <div class="shop__top">
+          <div>
+            <p class="shop__eye">Shop the floor</p>
+            <h2 class="shop__h">By body type, by&nbsp;make.</h2>
+            <p class="shop__line">All {{COUNT}} cars on the floor, as of {{DATE}}.</p>
+          </div>
+          <a class="lnk lnk--d shop__all" href="{{INV}}">See all {{COUNT}} cars <span aria-hidden="true">→</span></a>
+        </div>
+        <ul class="shop__bodies" aria-label="Shop by body type">{{SHOP_BODY}}</ul>
+      </div>
+    </div>
+    <!-- 2c · Shop by make: the marks of every make in stock, full bleed, moving slowly sideways; each sets the search bar
+         (main.js) or, without scripts, opens the dealer's inventory for that make. makes.js pauses it off screen and
+         brings a keyboard-focused mark into view. -->
+    <div class="mk" style="{{MK_DUR}}">
+      <div class="mk__vp"><div class="mk__track">{{SHOP_MAKES}}</div></div>
+    </div>
+  </section>
+
+  <!-- 3 · Featured car (round S: titled, compact): the 2008 911 Targa 4S. Its own listing photos (2048px originals), true colour; the strip
+       below swaps the large photo with a slow crossfade (spread.js). Every spec line is a field of its listing. -->
+  <section class="feat" id="featured" aria-labelledby="feat-h">
+    <div class="g feat__g">
+      <h2 class="h2 feat__h" id="feat-h">Featured&nbsp;car.</h2>
+      <div class="feat__box">
+      <div class="feat__media" data-feat>
+        <div class="feat__stage">{{FEAT_STAGE}}</div>
+        <ul class="feat__thumbs" aria-label="Photos of the {{FEAT_TITLE}}">{{FEAT_THUMBS}}</ul>
+      </div>
+      <div class="feat__info">
+        <h3 class="feat__name" id="feat-car">{{FEAT_NAME1}}<br> {{FEAT_NAME2}}</h3>
+        <p class="feat__price"><span class="sr">Price </span>{{FEAT_PRICE}}</p>
+        <p class="feat__vin">VIN {{FEAT_VIN}}</p>
+        <dl class="feat__specs">{{FEAT_SPECS}}</dl>
+        <div class="ctas feat__ctas">
+          <a class="btn btn--red" href="{{FEAT_URL}}">View this car</a>
+          <a class="lnk lnk--d" href="tel:+18475493333">Call (847) 549&#8209;3333</a>
+        </div>
+      </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 · Sell your car: an illustrative image (generated: a red 911's rear light bar in the rain; PROVENANCE.md), edge to
+       edge; the heading on its dark left, the form on a pane of frosted glass over the light bar. Not a car in stock, so
+       no caption. -->
+  <section class="sell" id="sell" aria-labelledby="sell-h">
+    <picture class="sell__bg">
+      <source media="(max-width: 767px)" srcset="img/sell-red-tall-800.webp 800w, img/sell-red-tall-1000.webp 1000w, img/sell-red-tall-1400.webp 1400w" sizes="100vw" width="1400" height="1750">
+      <img src="img/sell-red-1440.webp" srcset="img/sell-red-960.webp 960w, img/sell-red-1440.webp 1440w, img/sell-red-2048.webp 2048w, img/sell-red-2336.webp 2336w"
+           sizes="100vw" width="2336" height="1752" loading="lazy" decoding="async"
+           alt="Illustrative image: the rear light bar of a red sports car, beaded with rain, at night">
+    </picture>
+    <div class="sell__scrim" aria-hidden="true"></div>
+    <div class="g sell__g">
+      <div class="sell__copy">
+        <h2 class="h2" id="sell-h">Sell us your&nbsp;car.</h2>
+        <p class="sell__lead">Year, make, model and mileage are enough to start an&nbsp;offer.</p>
+      </div>
+      <div class="sell__panel">
+        <form class="offer" id="offer" action="https://executivemotorcarz.com/sell-your-car" method="get" novalidate data-endpoint="" data-state="idle">
+          <div class="offer__grid">
+            <div class="fld" data-lb>
+              <label class="fld__l" id="yearL" for="year">Year</label>
+              <input class="fld__i fld__i--plain" id="year" name="year" inputmode="numeric" autocomplete="off" required pattern="(19|20)[0-9]{2}" placeholder="e.g. 2019" aria-describedby="yearE">
+              <div class="lb" hidden>
+                <div class="fld__i lb__btn" role="combobox" tabindex="0" id="yearC" aria-labelledby="yearL yearC" aria-haspopup="listbox" aria-expanded="false" aria-controls="yearList" aria-describedby="yearE"><span class="lb__v" data-ph="Choose">Choose</span><svg class="lb__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></div>
+                <ul class="lb__list" role="listbox" id="yearList" aria-labelledby="yearL" tabindex="-1" hidden>{{YEARS}}</ul>
+              </div>
+              <p class="fld__e" id="yearE" hidden>Choose the year.</p>
+            </div>
+            <div class="fld" data-lb>
+              <label class="fld__l" id="makeL" for="make">Make</label>
+              <input class="fld__i fld__i--plain" id="make" name="make" autocomplete="off" required placeholder="e.g. Porsche" aria-describedby="makeE">
+              <div class="lb" hidden>
+                <div class="fld__i lb__btn" role="combobox" tabindex="0" id="makeC" aria-labelledby="makeL makeC" aria-haspopup="listbox" aria-expanded="false" aria-controls="makeList" aria-describedby="makeE"><span class="lb__v" data-ph="Choose">Choose</span><svg class="lb__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></div>
+                <ul class="lb__list" role="listbox" id="makeList" aria-labelledby="makeL" tabindex="-1" hidden>{{MAKES}}</ul>
+              </div>
+              <p class="fld__e" id="makeE" hidden>Choose the make.</p>
+            </div>
+            <div class="fld">
+              <label class="fld__l" for="model">Model</label>
+              <input class="fld__i" id="model" name="model" autocomplete="off" required placeholder="e.g. Cayenne S" aria-describedby="modelE">
+              <p class="fld__e" id="modelE" hidden>Enter the model.</p>
+            </div>
+            <div class="fld">
+              <label class="fld__l" for="miles">Mileage</label>
+              <input class="fld__i" id="miles" name="mileage" inputmode="numeric" autocomplete="off" required pattern="[0-9][0-9,]{0,7}" placeholder="e.g. 42,000" aria-describedby="milesE">
+              <p class="fld__e" id="milesE" hidden>Enter the mileage in numbers.</p>
+            </div>
+          </div>
+          <div class="offer__act">
+            <button class="btn btn--red offer__go" type="submit"><span class="offer__idle">Get my offer</span><span class="offer__busy" aria-hidden="true">Sending…</span></button>
+            <p class="offer__alt">Or call <a href="tel:+18475493333">(847)&nbsp;549&#8209;3333</a></p>
+          </div>
+          <div class="offer__msg offer__msg--fail" id="offerFail" tabindex="-1" hidden>
+            <p><strong>That didn’t go through.</strong> Your details are still here. Try again, or call <a href="tel:+18475493333">(847)&nbsp;549&#8209;3333</a>.</p>
+          </div>
+          <p class="sr" aria-live="polite" id="offerLive"></p>
+        </form>
+        <div class="offer__msg offer__msg--sent" id="offerSent" tabindex="-1" hidden>
+          <p class="offer__sentH">Thank you.</p>
+          <p>We have your <span data-sent-car></span>. Add your name and phone on the next step so we can send the&nbsp;offer.</p>
+          <a class="btn btn--line" data-sent-next href="https://executivemotorcarz.com/sell-your-car">Continue <span aria-hidden="true">→</span></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 · The visual break, carrying financing. The stage pins (position: sticky) while the page holds still for a beat,
+       then the reviews sheet rides up over it. Video: an AI animation of the client's own photo, a stand-in for real footage
+       (PROVENANCE.md). It loads only near the viewport, pauses off screen, never autoplays under reduced motion. -->
+  <div class="vb" id="financing">
+    <section class="vb__stage" aria-labelledby="fin-h">
+      <picture class="vb__poster">
+        <source media="(orientation: portrait) and (max-width: 767px)" srcset="img/vb-poster-tall.webp" width="720" height="1280">
+        <img src="img/vb-poster.webp" width="1440" height="1152" alt="" loading="lazy" decoding="async">
+      </picture>
+      <video class="vb__video" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"
+             data-wide-webm="img/vb-loop.webm" data-wide-mp4="img/vb-loop.mp4"
+             data-tall-webm="img/vb-loop-tall.webm" data-tall-mp4="img/vb-loop-tall.mp4"></video>
+      <div class="vb__scrim" aria-hidden="true"></div>
+      <div class="wrap vb__in">
+        <div class="vb__copy">
+          <h2 class="vb__h" id="fin-h">Apply online.<br> Then come see the&nbsp;car.</h2>
+          <p class="vb__lead">The financing application is on our site, so the showing can be about the&nbsp;car.</p>
+          <div class="ctas">
+            <a class="btn btn--red" href="https://executivemotorcarz.com/financing">Apply for financing</a>
+            <a class="lnk lnk--d vb__call" href="tel:+18475493333">Call (847) 549&#8209;3333</a>
+          </div>
+        </div>
+      </div>
+      <button class="vb__toggle" type="button" hidden>
+        <svg class="vb__i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>
+        <svg class="vb__i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5Z"/></svg>
+        <span class="sr">Pause background video</span>
+      </button>
+    </section>
+  </div>
+
+  <!-- 6 · Reviews: the sheet that rides up over the break, in the floor's light ground (the page turns from the dark
+       middle to the people and the place). The only large 5.0 on the page; quotes verbatim from Google
+       (assets/sourced/reviews.json); the stars are text, each review's own rating. -->
+  <section class="rev" aria-labelledby="rev-h">
+    <div class="g rev__g">
+      <div class="rev__score">
+        <h2 class="rev__num" id="rev-h"><span aria-hidden="true">{{REV_RATING}}</span><span class="sr">Rated {{REV_RATING}} out of 5 on Google</span></h2>
+        <p class="rev__stars rev__stars--lg" aria-hidden="true">★★★★★</p>
+        <p class="rev__count">{{REV_COUNT}} reviews on Google</p>
+        <a class="lnk" href="{{GURL}}">Read every review <span aria-hidden="true">→</span></a>
+        <p class="rev__note">Quoted as shown on Google, {{REV_FETCHED}}.</p>
+      </div>
+      <div class="rev__main">{{REV_LEAD}}</div>
+      <div class="rev__railhead">
+        <p class="rev__more">More reviews from Google</p>
+        <div class="rev__ctl">
+          <button class="ig__btn rev__prev" type="button" aria-controls="revRail" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 6-6 6 6 6"/></svg><span class="sr">Previous reviews</span></button>
+          <button class="ig__btn rev__next" type="button" aria-controls="revRail" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 6 6 6-6 6"/></svg><span class="sr">Next reviews</span></button>
+        </div>
+      </div>
+      <!-- the rail: starts on the content edge and runs off the right of the screen; native scroll with snap (scripts off
+           too); rev.js adds the buttons, arrow keys and mouse drag. Never moves by itself. -->
+      <div class="rev__rail" id="revRail" tabindex="0" role="region" aria-label="More Google reviews, scrolls sideways">
+        <ul class="rev__cards">{{REV_CARDS}}</ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7 · About: a slim band over their own room (graded, prep_images.py band_grade): the client's snippet in one
+       paragraph, one fact, one link. -->
+  <section class="about" id="about" aria-labelledby="about-h">
+    <picture class="about__bg">
+      <img src="img/about-band-1920.webp" srcset="img/about-band-1280.webp 1280w, img/about-band-1920.webp 1920w, img/about-band-2048.webp 2048w"
+           sizes="100vw" width="2048" height="900" loading="lazy" decoding="async"
+           alt="The Executive Motor Carz showroom: the red sign on the wall, a white Rivian and orange Lamborghinis on the floor (archive photo)">
+    </picture>
+    <div class="about__scrim" aria-hidden="true"></div>
+    <div class="wrap about__in">
+      <div class="about__copy">
+        <h2 class="about__label" id="about-h">About Executive Motor&nbsp;Carz</h2>
+        <p class="about__statement" data-words>{{STATEMENT}}</p>
+        <p class="about__fact"><a href="{{BBB}}">BBB A+</a>, accredited since 2015 <span aria-hidden="true">·</span> <a class="about__lnk" href="#visit">Book a showing <span aria-hidden="true">→</span></a></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8 · Instagram (round L, Premier's structure): a rail of tall 5:8 tiles. Three reels first (their own posts; two
+       filmed by @windycitywyatt, one by @vision_luxury_; permission open, PROVENANCE.md), then three photo posts. Videos load only
+       as the section approaches, play only while on screen, and never autoplay under reduced motion (ig.js). -->
+  <section class="ig" aria-labelledby="ig-h">
+    <div class="wrap ig__head">
+      <div>
+        <h2 class="ig__h" id="ig-h">@executivemotorcarz</h2>
+        <p class="ig__sub">Posted on our Instagram. Each reel credits the person who filmed&nbsp;it.</p>
+      </div>
+      <div class="ig__ctl">
+        <a class="lnk lnk--d ig__follow" href="https://www.instagram.com/executivemotorcarz/" target="_blank" rel="noopener">Follow on Instagram <span aria-hidden="true">→</span></a>
+        <button class="ig__btn ig__toggle" type="button" hidden><svg class="ig__i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg><svg class="ig__i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5Z"/></svg><span class="sr">Pause the reels</span></button>
+        <button class="ig__btn ig__prev" type="button" aria-controls="igRail" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 6-6 6 6 6"/></svg><span class="sr">Previous</span></button>
+        <button class="ig__btn ig__next" type="button" aria-controls="igRail" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 6 6 6-6 6"/></svg><span class="sr">Next</span></button>
+      </div>
+    </div>
+    <div class="ig__rail" id="igRail" tabindex="0" role="region" aria-label="Instagram reels and posts, scrolls sideways">
+      <ul class="ig__list">
+        <li class="ig__tile ig__tile--v">
+          <a class="ig__a" href="https://www.instagram.com/reel/C0FUR-xPsDR/" target="_blank" rel="noopener" aria-label="Instagram reel: a blue Porsche 911 GT3 RS on the Executive Motor Carz floor, under the red sign, filmed by @windycitywyatt (opens in a new tab)">
+            <img class="ig__img" src="img/reels/gt3rs-poster.webp" width="540" height="960" alt="" loading="lazy" decoding="async">
+            <video class="ig__v" muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true" tabindex="-1" width="540" height="960" data-webm="img/reels/gt3rs.webm" data-mp4="img/reels/gt3rs.mp4"></video>
+            <span class="ig__credit">Reel by @windycitywyatt</span>
+          </a>
+          <button class="ig__play" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5Z"/></svg><span class="sr">Play this reel</span></button>
+        </li>
+        <li class="ig__tile ig__tile--v">
+          <a class="ig__a" href="https://www.instagram.com/reel/CyjhdmPvRMg/" target="_blank" rel="noopener" aria-label="Instagram reel: a yellow Ford GT on a showroom floor, filmed by @windycitywyatt (opens in a new tab)">
+            <img class="ig__img" src="img/reels/fordgt-poster.webp" width="540" height="960" alt="" loading="lazy" decoding="async">
+            <video class="ig__v" muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true" tabindex="-1" width="540" height="960" data-webm="img/reels/fordgt.webm" data-mp4="img/reels/fordgt.mp4"></video>
+            <span class="ig__credit">Reel by @windycitywyatt</span>
+          </a>
+          <button class="ig__play" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5Z"/></svg><span class="sr">Play this reel</span></button>
+        </li>
+        <li class="ig__tile ig__tile--v">
+          <a class="ig__a" href="https://www.instagram.com/reel/C_GMgSyp9IM/" target="_blank" rel="noopener" aria-label="Instagram reel: a black McLaren 675LT at a car meet, filmed by @vision_luxury_ (opens in a new tab)">
+            <img class="ig__img" src="img/reels/675lt-poster.webp" width="540" height="960" alt="" loading="lazy" decoding="async">
+            <video class="ig__v" muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true" tabindex="-1" width="540" height="960" data-mp4="img/reels/675lt.mp4"></video>
+            <span class="ig__credit">Reel by @vision_luxury_</span>
+          </a>
+          <button class="ig__play" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5Z"/></svg><span class="sr">Play this reel</span></button>
+        </li>
+        <li class="ig__tile">
+          <a class="ig__a" href="https://www.instagram.com/p/DM_5hC8uZ_g/" target="_blank" rel="noopener" aria-label="Instagram post: a white Porsche 911 GT3 RS on the showroom floor under the red sign (opens in a new tab)">
+            <img class="ig__img" src="img/ig/DM_5hC8uZ_g-1080.webp" width="1080" height="1080" alt="" loading="lazy" decoding="async">
+          </a>
+        </li>
+        <li class="ig__tile">
+          <a class="ig__a" href="https://www.instagram.com/p/DHH8nb8NHY8/" target="_blank" rel="noopener" aria-label="Instagram post: a red Acura NSX under the sign (opens in a new tab)">
+            <img class="ig__img" src="img/ig/DHH8nb8NHY8-1080.webp" width="1080" height="1080" alt="" loading="lazy" decoding="async">
+          </a>
+        </li>
+        <li class="ig__tile">
+          <a class="ig__a" href="https://www.instagram.com/p/DNHmB5uutvc/" target="_blank" rel="noopener" aria-label="Instagram post: a blue Corvette Grand Sport with a white stripe under the sign (opens in a new tab)">
+            <img class="ig__img" src="img/ig/DNHmB5uutvc-798.webp" width="798" height="798" alt="" loading="lazy" decoding="async">
+          </a>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 8 · Visit. Hours are omitted: the site says appointment only, Google shows open hours; unresolved. -->
+  <section class="visit" id="visit" aria-labelledby="visit-h">
+    <div class="wrap visit__head">
+      <h2 class="h2" id="visit-h">Book a&nbsp;showing.</h2>
+      <a class="btn btn--red" href="tel:+18475493333">Call (847) 549-3333</a>
+    </div>
+    <!-- The map band: a static OpenStreetMap poster (works with scripts off or the embed blocked), the official keyless
+         OSM embed lazy-loaded over it, one dark filter on both, and the red dot as the page's pin. -->
+    <div class="map" data-map data-lat="42.2676841" data-lon="-87.9031003" data-z="16">
+      <div class="map__view">
+        <img class="map__poster" src="img/map-poster.webp" alt="" width="3328" height="560" loading="lazy" decoding="async">
+        <iframe class="map__frame" title="Map of the Executive Motor Carz showroom, 13885 W. Polo Trail Dr, Lake Forest, IL" tabindex="-1" loading="lazy" referrerpolicy="no-referrer" hidden></iframe>
+        <div class="map__shield" aria-hidden="true"><span class="map__hint"><span class="map__hint--p">Click to explore the map</span><span class="map__hint--t">Tap to explore the map</span></span></div>
+        <span class="map__pin" aria-hidden="true"><svg viewBox="0 0 28 42"><path d="M14 41C14 41 1.5 24.5 1.5 14a12.5 12.5 0 0 1 25 0C26.5 24.5 14 41 14 41Z" fill="#cc0000" stroke="#0b0b0c" stroke-width="1.5"/><circle cx="14" cy="14" r="4.5" fill="#fff"/></svg></span>
+        <p class="map__attr">Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors</p>
+      </div>
+      <div class="wrap map__wrap">
+        <div class="map__card">
+          <dl class="visit__list">
+            <div><dt>Showroom</dt><dd>13885 W. Polo Trail Dr<br>Lake Forest, IL&nbsp;60045</dd></div>
+            <div><dt>Phone</dt><dd><a href="tel:+18475493333">(847) 549&#8209;3333</a></dd></div>
+            <div><dt>Email</dt><dd><a href="mailto:sales@executivemotorcarz.com">sales@executivemotorcarz.com</a></dd></div>
+          </dl>
+          <a class="btn btn--line map__go" href="https://www.google.com/maps/dir/?api=1&amp;destination=13885+W+Polo+Trail+Dr+Lake+Forest+IL+60045">Directions <span aria-hidden="true">→</span></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="ftr">
+  <div class="wrap ftr__top">
+    <div class="ftr__addr">
+      <p class="ftr__lbl">Showroom</p>
+      <p>13885 W. Polo Trail Dr<br>Lake Forest, IL&nbsp;60045</p>
+      <p class="ftr__contact"><a href="tel:+18475493333">(847) 549&#8209;3333</a><br><a href="mailto:sales@executivemotorcarz.com">sales@executivemotorcarz.com</a></p>
+    </div>
+    <nav class="ftr__nav" aria-label="Footer">
+      <a href="./">Home</a><a href="#floor">Inventory</a><a href="#sell">Sell Your Car</a><a href="#financing">Financing</a><a href="#visit">Contact Us</a>
+    </nav>
+    <ul class="ftr__social">
+      <li><a href="https://www.instagram.com/executivemotorcarz/">Instagram</a></li>
+      <li><a href="https://www.facebook.com/ExecutiveMotorCarz/">Facebook</a></li>
+      <li><a href="{{GURL}}">Google</a></li>
+    </ul>
+  </div>
+  <!-- the closing wordmark: typed (the published logo is a small raster; a vector is still awaited), sized to the column -->
+  <div class="wrap ftr__markw"><p class="ftr__mark">Executive Motor&nbsp;Carz</p></div>
+  <div class="wrap ftr__base">
+    <p>© 2026 Executive Motor Carz</p>
+    <p><span>Inventory as of {{DATE}}</span> · <a href="https://executivemotorcarz.com/privacy-policy">Privacy</a></p>
+  </div>
+</footer>
+
+<p class="sr" aria-live="polite" id="walkLive"></p>
+<script src="main.js?v={{V}}" defer></script>
+<script src="spread.js?v={{V}}" defer></script>
+<script src="ig.js?v={{V}}" defer></script>
+<script src="makes.js?v={{V}}" defer></script>
+<script src="rev.js?v={{V}}" defer></script>
+<script src="motion.js?v={{V}}" defer></script>
+</body>
+</html>

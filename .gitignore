@@ -1,0 +1,40 @@
+# third-party footage and raw working files
+site/v3/src/video-in/
+site/v3/src/video-takes/
+site/assets/sourced/_raw/
+site/_qa/
+
+# QA screenshots, recordings and reference captures (large, reproducible)
+research/report-v2/
+research/report-v3/
+research/report-2026-12-11/
+research/shots/
+research/refs/
+research/social/
+
+# OS / editor / caches
+.DS_Store
+Thumbs.db
+__pycache__/
+*.pyc
+.vscode/
+node_modules/
+
+# public repository: keep client call notes, internal research and third-party reels out
+/*_summary.md
+/*_transcript.txt
+/*.txt
+research/
+site/v3/img/reels/*.mp4
+site/v3/img/reels/*.webm
+
+# internal working notes and QA records
+PROVENANCE.md
+GENERATED.md
+site/.gates/
+
+# sourced photos with identifiable people (consent not confirmed)
+site/assets/sourced/photos/fb-exterior-building-murcielago-sv-2048x1365.jpg
+site/assets/sourced/photos/fb-exterior-building-open-garage-event-2048x1365.jpg
+site/assets/sourced/photos/fb-showroom-aventador-orange-doors-up-2048x1365.jpg
+site/assets/sourced/photos/fb-showroom-rolls-ghost-customers-1536x2048.jpg

@@ -1,0 +1,60 @@
+{
+  "business": "Executive Motor Carz",
+  "source": "Google Maps (Google Business Profile), logged-out view",
+  "source_url": "https://www.google.com/maps/place/Executive+Motor+Carz/@42.2676841,-87.9031003,17z/data=!4m8!3m7!1s0x880f936782f4f357:0x5bfc4921f824f3e!8m2!3d42.2676841!4d-87.9031003!9m1!1b1!16s%2Fg%2F1tcyy062?hl=en",
+  "place_id_cid_hex": "0x880f936782f4f357:0x5bfc4921f824f3e",
+  "aggregate": {
+    "rating": 5.0,
+    "count": 370,
+    "as_shown": "5.0 · 370 reviews"
+  },
+  "fetched": "2026-12-11",
+  "note": "Texts are verbatim as displayed by Google (expanded with 'More'), not edited. Dates are Google's relative labels on 2026-12-11; 'approx_month' is derived from them. Logged-out Google shows only these 5 reviews (default 'Most relevant' order); all 5 are 5-star. 'display_name' is first name + last initial; 'Chris Drives Cars' is a handle and 'Chris' has no surname on Google.",
+  "reviews": [
+    {
+      "display_name": "Kostiantyn M.",
+      "google_name": "Kostiantyn Molodanov",
+      "rating": 5,
+      "date_label": "3 months ago",
+      "approx_month": "~2026-09",
+      "text": "I bought a Porsche Cayenne for my wife, and she is extremely happy with the purchase! A big thank you to the whole team and the owner for their patience, help, and great attitude throughout the entire process. The service was very professional, and they took the time to answer all of our questions and make everything easy. We really appreciated their patience and support. Highly recommend!",
+      "review_id": "Ci9DQUlRQUNvZENodHljRjlvT2tkWVpIQXpiMWxoWVZCVmIyZG1aVWwxYVVGNmQxRRAB"
+    },
+    {
+      "display_name": "Martin D.",
+      "google_name": "Martin Demuynck",
+      "rating": 5,
+      "date_label": "2 months ago",
+      "approx_month": "~2026-10",
+      "text": "A fantastic car dealership; I am very happy with my new purchase.\nThey offer a selection of high-quality, meticulously maintained vehicles with full Carfax reports at fair prices.\nThe staff is friendly, professional, and attentive, always offering great advice and sharing their passion. They gave us time to think and did not push for a sale. It is truly the perfect place if you are looking for a quality pre-owned vehicle.",
+      "review_id": "Ci9DQUlRQUNvZENodHljRjlvT2xwSE1sVkZOMHhXTVRnMGVGZ3dOelkyU1hKRllXYxAB"
+    },
+    {
+      "display_name": "Marie T.",
+      "google_name": "Marie Tang",
+      "rating": 5,
+      "date_label": "6 months ago",
+      "approx_month": "~2026-06",
+      "text": "Excellent customer service! They are trustworthy, honest and so kind and personable. We were skeptical about going to a small mom and pop dealership, but it ended up being the best car buying experience we’ve ever had. Throughout the process, it never felt like we were being “sold” a car. It felt more like we were with a friend who knows everything about luxury cars, down to every last detail, helping us make the right decision for our family. We worked with Zayn and we were blown away by his knowledge and transparency. You can tell that it’s not just about selling cars for them. These are luxury car enthusiasts who are passionate about high end vehicles. They are meticulous about the cars and SUVs they bring into their dealership and will only sell vehicles that they are confident in. Overall, it was a really great experience.",
+      "review_id": "Ci9DQUlRQUNvZENodHljRjlvT21aaFVXMW5XbEpvYkc5S1VtWldibVpsUmxaclMyYxAB"
+    },
+    {
+      "display_name": "Chris Drives Cars",
+      "google_name": "Chris Drives Cars",
+      "rating": 5,
+      "date_label": "Edited 9 months ago",
+      "approx_month": "~2026-03 (edited)",
+      "text": "Bought a fantastic Porsche 911 Carrera 4 from these guys. Some of the most professional people I’ve dealt with, fantastic car, was better quality than I expected and I could not be happier. Arshad and Matt are down to earth gentleman that will treat you like a human being…not to mention a great facility with excellent customer service. Can’t say nun enough nice things, till next time.",
+      "review_id": "Ci9DQUlRQUNvZENodHljRjlvT21sUU5raEdhMjlqZG5rMUxXYzRhRGxYVWpWVWMyYxAB"
+    },
+    {
+      "display_name": "Chris",
+      "google_name": "Chris",
+      "rating": 5,
+      "date_label": "2 months ago",
+      "approx_month": "~2026-10",
+      "text": "I had a fantastic experience buying my dream car at EMC. Matt was patient, knowledgeable, and transparent. My paperwork was easy and stress free. I will always remember buying my dream car. I highly recommend this dealership!",
+      "review_id": "Ci9DQUlRQUNvZENodHljRjlvT2treFREaEpWR2h6VDFwaWVqTTVYMUZLWjFSbFQxRRAB"
+    }
+  ]
+}

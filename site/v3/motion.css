@@ -1,0 +1,377 @@
+/* EMC v3 · motion layer. Loaded after styles.css. Owns the duration / easing scale and every state the motion uses.
+   Grammar: the visitor walks the floor sideways. Heading lines are wiped in left to right, in reading order, while
+   they slide the last 32px into place; what supports them rises a short way from below; car cards rise as one piece.
+   Phones (<=767px) are authored separately: heading lines rise instead of sliding, shorter travel, fewer staggers.
+   Nothing is hidden by this file on its own: every pre-reveal state hangs off classes that motion.js adds only to
+   elements below the viewport, after it has confirmed motion is allowed. Scripts off = a static, complete page. */
+
+/* ---------- the scale (every duration and easing on the page resolves here) */
+:root {
+  /* easing */
+  --m-ease-ui:   cubic-bezier(.2, .7, .2, 1);     /* feedback: hover, focus, pressed (the page's original --ease) */
+  --m-ease-out:  cubic-bezier(.25, 1, .5, 1);     /* entrances: a decisive start, a settle that lands (quart-out) */
+  --m-ease-in:   cubic-bezier(.55, 0, .85, .35);  /* exits: leave by accelerating away */
+  --m-ease-move: cubic-bezier(.65, 0, .25, 1);    /* things changing place (the filter, the tab bar) */
+  --m-ease-lin:  linear;                           /* anything scrubbed by scroll */
+  --m-ease-fade: cubic-bezier(.45, 0, .25, 1);    /* the walk-around crossfade: soft in, soft out */
+
+  /* durations */
+  --m-dur-1: 160ms;    /* feedback: hover, focus, the position bars appearing */
+  --m-dur-2: 200ms;    /* small state changes: the arrow buttons appearing */
+  --m-dur-step: 450ms; /* the walk-around, one manual step (prev / next, arrow keys) */
+  --m-dur-fade: 700ms; /* the walk-around slideshow crossfade, and the return to the lead frame */
+  --m-dur-hurry: 90ms; /* an interrupted crossfade lands this fast before the next begins */
+  --m-dur-move: 700ms; /* things changing place: cards in the filter, the tab bar; the photo's hover scale */
+  --m-dwell:    500ms; /* resting on a photo this long starts its slideshow; passing across starts nothing */
+  --m-hold:    2200ms; /* each slideshow frame holds this long */
+  --m-dur-3: 560ms;    /* layout change: cards moving in the filter, the tab bar, media fading in */
+  --m-dur-4: 1000ms;   /* supporting text and actions rising */
+  --m-dur-5: 1300ms;   /* the sell photo opening */
+  --m-dur-head: 800ms; /* a heading line: wipe + slide (desktop) or rise (phones) */
+  --m-dur-card: 750ms; /* a car card rising */
+
+  /* rhythm and travel */
+  --m-step-line:  80ms;   /* between heading lines */
+  --m-slide:      32px;   /* how far a heading line slides while it is wiped in */
+  --m-step:       90ms;   /* between supporting blocks, and between cards in a row */
+  --m-lead:      260ms;   /* heading start -> first supporting block */
+  --m-rise:       40px;   /* supporting text: far enough to be seen floating up */
+  --m-rise-card:  48px;   /* a card, rising as one piece */
+  --m-exit:       80px;   /* the financing copy leaving as the sheet arrives */
+
+  /* the hero entrance (on load) and its exit (on scroll) */
+  --m-hero-step:  130ms;  /* between the headline's lines */
+  --m-slide-hero: 56px;   /* the headline's lines slide further than section heads: it is the first thing seen */
+  --m-dur-settle: 2400ms; /* the photo settling behind the type */
+  --m-ease-settle: cubic-bezier(.3, 0, .15, 1);
+  --m-hero-scale: 1.06;
+  --m-hero-origin: 100% 18%;   /* the red sign's corner: the sign is never cropped while the photo settles */
+
+  /* the page's own transition tokens resolve to this scale */
+  --t-fast: var(--m-dur-1);
+  --ease: var(--m-ease-ui);
+}
+@media (max-width: 767px) {
+  :root {
+    --m-dur-4: 900ms; --m-dur-5: 1000ms;
+    --m-step-line: 60ms; --m-step: 60ms; --m-lead: 160ms;
+    --m-rise: 24px; --m-rise-card: 28px; --m-exit: 48px;
+    --m-hero-step: 100ms;
+  }
+}
+@media (orientation: portrait) and (max-width: 1100px) {
+  :root { --m-hero-scale: 1.05; --m-hero-origin: 35% 13%; }   /* the sign sits top-left over the S 580 */
+}
+
+/* media fades already on the page, on the scale */
+.vb__video { transition-duration: var(--m-dur-3); }
+.map__frame { transition-duration: var(--m-dur-3); }
+
+
+/* ---------- the hero: an entrance on load, an exit on scroll.
+   The head script sets html.m-hero before first paint (motion allowed only); the starter after the hero markup adds
+   m-hero-go when the photo has a decoded frame and the face is in, or after 300ms. Order: header settles, the photo
+   begins its slow settle, the headline's lines arrive one after another, the lead floats up, then the two buttons.
+   About 1.5s to rest. Without scripts, with reduced motion, or if nothing starts within 2.5s: the text simply shows. */
+html.m-hero .hdr__in,
+html.m-hero .hero .h1,
+html.m-hero .hero__lead,
+html.m-hero .hero .ctas > * { opacity: 0; }
+html.m-hero .hero__media img { transform: scale(var(--m-hero-scale)); transform-origin: var(--m-hero-origin); }
+
+html.m-hero-go .hdr__in { animation: m-hdr-in 600ms var(--m-ease-out) both; }
+html.m-hero-go .hero__media img { animation: m-settle var(--m-dur-settle) var(--m-ease-settle) both; }
+html.m-hero-go.m-hero-split .hero .h1 { opacity: 1; }
+.hero .h1 .ln { display: block; }                    /* the headline keeps its line spans at rest: */
+.hero .h1 .ln__i { display: inline-block; }          /* the same LCP element before and after the entrance */
+html.m-hero-go .hero .h1 .ln__i {
+  display: inline-block;
+  animation: m-line-wipe var(--m-dur-head) var(--m-ease-out) both;
+  animation-delay: calc(120ms + var(--li, 0) * var(--m-hero-step));
+}
+html.m-hero-go:not(.m-hero-split) .hero .h1 { animation: m-rise-in var(--m-dur-head) var(--m-ease-out) 120ms both; }
+html.m-hero-go .hero__lead { animation: m-rise-in var(--m-dur-head) var(--m-ease-out) 520ms both; }
+html.m-hero-go .hero .ctas > :nth-child(1) { animation: m-rise-in var(--m-dur-head) var(--m-ease-out) 660ms both; }
+html.m-hero-go .hero .ctas > :nth-child(2) { animation: m-rise-in var(--m-dur-head) var(--m-ease-out) 760ms both; }
+
+@keyframes m-hdr-in { from { opacity: 0; transform: translate3d(0, -12px, 0); } to { opacity: 1; transform: none; } }
+@keyframes m-settle { from { transform: scale(var(--m-hero-scale)); } to { transform: scale(1); } }
+@keyframes m-line-wipe {
+  from { clip-path: polygon(0 -45%, 0 -45%, 0 145%, 0 145%); transform: translate3d(calc(-1 * var(--m-slide-hero)), 0, 0); }
+  to   { clip-path: polygon(0 -45%, 104% -45%, 104% 145%, 0 145%); transform: none; }
+}
+@keyframes m-line-rise { from { transform: translate3d(0, 140%, 0); } to { transform: none; } }
+@keyframes m-rise-in { from { opacity: 0; transform: translate3d(0, var(--m-rise), 0); } to { opacity: 1; transform: none; } }
+@media (max-width: 767px) {
+  /* phones: each line rises through its own floor, the page's phone heading treatment */
+  html.m-hero-go .hero .h1 .ln { clip-path: polygon(-50% -60%, 150% -60%, 150% 124%, -50% 124%); }
+  html.m-hero-go .hero .h1 .ln__i { animation-name: m-line-rise; }
+}
+
+/* on scroll: the photo moves slower than the page, the headline block drifts up a little faster and fades late.
+   Scroll-driven CSS only; where it is not supported the hero simply scrolls. No pin, nothing delays the floor. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    html.js .hero { view-timeline: --m-hero block; }
+    html.js .hero__media { animation: m-hero-par linear both; animation-timeline: --m-hero; animation-range: exit 0% exit 100%; }
+    html.js .hero__copy { animation: m-hero-out linear both; animation-timeline: --m-hero; animation-range: exit 0% exit 75%; }
+  }
+}
+@keyframes m-hero-par { to { transform: translate3d(0, 22%, 0); } }
+@keyframes m-hero-out { 45% { opacity: 1; } to { opacity: 0; transform: translate3d(0, -12vh, 0); } }
+
+/* the hero frames itself in (landscape, 1024 up): over the first --m-pin of scroll the full-bleed photo holds still
+   and becomes an inset panel (margins and rounded corners grow, the page's black shows around it); then it scrolls
+   away with the parallax above. The hold is a translate equal to the scroll, paid for by a margin below the hero that
+   exists from the first paint: nothing shifts, LCP is untouched. The photo slides left by the side margin as the panel
+   insets, so the red sign keeps its own distance from the panel's edge and is never cropped. Reversible, native
+   scroll, CSS only; without scroll timelines or with reduced motion the hero is full-bleed and simply scrolls. */
+:root {
+  --m-pin: 20svh;                                   /* the hold: a fifth of a screen, as long as the frame-in needs */
+  --m-frame: clamp(18px, 1.75vw, 32px);             /* side, top and bottom margin of the panel */
+  --m-frame-r: clamp(14px, 1.25vw, 20px);           /* its corner radius */
+}
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) and (min-width: 1024px) and (orientation: landscape) {
+    html.js .hero {
+      margin-bottom: var(--m-pin);
+      animation: m-frame-hold linear both; animation-timeline: scroll(root); animation-range: 0px var(--m-pin);
+    }
+    html.js .hero__media {
+      animation: m-frame-media linear both, m-hero-par linear both;
+      animation-timeline: scroll(root), --m-hero;
+      animation-range: 0px var(--m-pin), exit var(--m-pin) exit 100%;
+    }
+    html.js .hero__copy { animation-range: exit var(--m-pin) exit 75%; }
+  }
+}
+@keyframes m-frame-hold {
+  from { translate: 0 0; clip-path: inset(0 0 0 0 round 0px); }
+  to   { translate: 0 var(--m-pin); clip-path: inset(var(--m-frame) var(--m-frame) var(--m-frame) var(--m-frame) round var(--m-frame-r)); }
+}
+@keyframes m-frame-media { from { translate: 0 0; } to { translate: calc(-1 * var(--m-frame)) 0; } }
+
+/* ---------- headings: real rendered lines, revealed in reading order.
+   motion.js wraps the lines only for the length of the reveal, then restores the original markup.
+   Desktop: each line is wiped in left to right (the clip travels with the line, so the first letters arrive first)
+   while it slides the last --m-slide into place. The clip is open 45% above and below the line box for accents and
+   descenders; a clip-path changes no box, so the split heading measures exactly what the original did. */
+.m-h { opacity: 0; }                                     /* waiting below the fold, not yet split */
+.m-h.is-split { opacity: 1; }
+.m-h .ln { display: block; }
+.m-h .ln__i {
+  display: inline-block;
+  clip-path: polygon(0 -45%, 0 -45%, 0 145%, 0 145%);
+  transform: translate3d(calc(-1 * var(--m-slide)), 0, 0);
+}
+.m-h.is-in .ln__i {
+  clip-path: polygon(0 -45%, 104% -45%, 104% 145%, 0 145%);
+  transform: none;
+  transition: clip-path var(--m-dur-head) var(--m-ease-out), transform var(--m-dur-head) var(--m-ease-out);
+  transition-delay: calc(var(--d, 0ms) + var(--li, 0) * var(--m-step-line));
+}
+@media (max-width: 767px) {
+  /* phones: the mask is the line's floor (descenders clear it), the whole line rises through it at once */
+  .m-h .ln { clip-path: polygon(-50% -60%, 150% -60%, 150% 124%, -50% 124%); }
+  .m-h .ln__i, .m-h.is-in .ln__i { clip-path: none; }
+  .m-h .ln__i { transform: translate3d(0, 140%, 0); }
+  .m-h.is-in .ln__i { transform: none; transition: transform var(--m-dur-head) var(--m-ease-out); transition-delay: calc(var(--d, 0ms) + var(--li, 0) * var(--m-step-line)); }
+}
+
+/* a heading that rises through its line's floor at every width, slower: the footer wordmark */
+.m-h.m-h--rise .ln { clip-path: polygon(-50% -60%, 150% -60%, 150% 112%, -50% 112%); }
+.m-h.m-h--rise .ln__i { clip-path: none; transform: translate3d(0, 120%, 0); }
+.m-h.m-h--rise.is-in .ln__i { clip-path: none; transform: none; transition: transform var(--m-dur-5) var(--m-ease-out); transition-delay: calc(var(--d, 0ms) + var(--li, 0) * var(--m-step-line)); }
+
+/* ---------- supporting text and actions: a short rise */
+.m-r { opacity: 0; transform: translate3d(0, var(--m-rise), 0); }
+.m-r.is-in {
+  opacity: 1; transform: none;
+  transition: opacity var(--m-dur-4) var(--m-ease-out), transform var(--m-dur-4) var(--m-ease-out);
+  transition-delay: var(--d, 0ms);
+}
+
+/* ---------- the two large photos (featured spread, about): open sideways, the frame inside drifts the last few percent */
+.m-o { clip-path: inset(0 100% 0 0 round var(--r)); }
+.m-o > :first-child { transform: translate3d(-5%, 0, 0) scale(1.07); transform-origin: 0 50%;  /* spans -5%..102%: never a gap */ }
+.m-o.is-in {
+  clip-path: inset(0 0 0 0 round var(--r));
+  transition: clip-path var(--m-dur-5) var(--m-ease-out) var(--d, 0ms);
+}
+.m-o.is-in > :first-child { transform: none; transition: transform var(--m-dur-5) var(--m-ease-out) var(--d, 0ms); }
+.about__media.m-o { clip-path: inset(0 100% 0 0 round 0 var(--r) var(--r) 0); }
+.about__media.m-o.is-in { clip-path: inset(0 0 0 0 round 0 var(--r) var(--r) 0); }
+@media (max-width: 767px) {
+  /* phones: the photo opens from the bottom, the direction of travel; no lateral drift */
+  .m-o, .about__media.m-o { clip-path: inset(100% 0 0 0); }
+  .m-o.is-in, .about__media.m-o.is-in { clip-path: inset(0 0 0 0); }
+  .m-o > :first-child { transform: scale(1.04); transform-origin: 50% 100%; }
+}
+
+/* ---------- a car card rises as one piece, photo included, a little further than text; columns step left to right */
+.m-c { opacity: 0; transform: translate3d(0, var(--m-rise-card), 0); }
+.m-c.is-in {
+  opacity: 1; transform: none;
+  transition: opacity var(--m-dur-card) var(--m-ease-out), transform var(--m-dur-card) var(--m-ease-out);
+  transition-delay: var(--d, 0ms);
+}
+
+/* ---------- the logo band: one quiet fade, opacity only (its track is already moving; never transform it) */
+.m-f { opacity: 0; }
+.m-f.is-in { opacity: 1; transition: opacity var(--m-dur-5) var(--m-ease-fade) var(--d, 0ms); }
+
+/* ---------- the map pin lands on the showroom once, as the band arrives */
+.map__pin.m-p { opacity: 0; transform: translate(-50%, calc(-100% - 28px)); }
+.map__pin.m-p.is-in {
+  opacity: 1; transform: translate(-50%, -100%);
+  transition: opacity var(--m-dur-3) var(--m-ease-out) var(--d, 0ms), transform var(--m-dur-4) var(--m-ease-out) var(--d, 0ms);
+}
+
+/* instant finish (focus landed inside, the filter changed, a resize mid-reveal) */
+.m-now, .m-now * { transition: none !important; }
+.will-m { will-change: transform, opacity; }
+
+/* ---------- the walk-around, pointer devices: one base frame, the next dissolves over it (motion.js) */
+.walk.is-stack .walk__track { display: grid; overflow: hidden; scroll-snap-type: none; }
+.walk.is-stack .walk__f { grid-area: 1 / 1; opacity: 0; }
+.walk.is-stack .walk__f.is-base { opacity: 1; }
+/* the position bar: one white mark that travels across the six segments */
+.walk__pos {
+  position: absolute; z-index: 1; left: var(--s4); bottom: var(--s4); height: 2px; border-radius: 1px; pointer-events: none;
+  width: calc((100% - 2 * var(--s4) - 5 * var(--s1)) / 6); background: var(--white);
+  transform: translate3d(calc(var(--p, 0) * (100% + var(--s1))), 0, 0);
+  opacity: 0; transition: opacity var(--m-dur-1) var(--m-ease-ui);
+}
+.walk.is-stack .walk__pos { transition: opacity var(--m-dur-1) var(--m-ease-ui), transform var(--m-pos-dur, var(--m-dur-step)) var(--m-ease-fade); }
+.walk.has-pos .walk__seg li[aria-current="true"] { background: rgba(255, 255, 255, .42); }
+.car:hover .walk__pos, .car:focus-within .walk__pos { opacity: 1; }
+@media (hover: none) { .walk__pos { opacity: 1; } }
+
+
+/* the prev / next buttons (made by main.js; mouse only, so shown on fine pointers): small and quiet, in the photo's
+   lower corners just above the position bars, never on the car's face. The hit area stays 44px; what shows is a 32px
+   round dark disc (the white chevron holds about 5.6:1 over a white photo), appearing with the bars on hover / focus. */
+.walk__btn {
+  position: absolute; z-index: 3; bottom: calc(var(--s4) + 2px + var(--s1)); width: 44px; height: 44px; padding: 0;
+  display: none; align-items: center; justify-content: center;
+  border: 0; background: none; color: var(--white);
+  cursor: pointer; opacity: 0; transition: opacity var(--m-dur-2) var(--m-ease-ui);
+}
+.walk__btn::before {
+  content: ''; position: absolute; left: 6px; top: 6px; width: 32px; height: 32px; border-radius: 50%;
+  background: rgba(11, 11, 12, .62); transition: background-color var(--m-dur-1) var(--m-ease-ui);
+}
+.walk__btn--prev { left: calc(var(--s4) - 6px); }
+.walk__btn--next { right: calc(var(--s4) - 6px); }
+.walk__btn svg { position: relative; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.walk__btn:hover::before { background: rgba(11, 11, 12, .86); }
+.walk__btn:focus-visible { outline: none; }
+.walk__btn:focus-visible::before { outline: 2px solid var(--white); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) {
+  .walk__btn { display: inline-flex; }
+  .car:hover .walk__btn, .car:focus-within .walk__btn { opacity: 1; }
+}
+/* the photo's quiet hover scale keeps the floor's calm tempo */
+.walk__f img { transition-duration: var(--m-dur-move); }
+
+/* ---------- the search bar's lists open quietly: a short fade and a 6px drop (closing is instant) */
+@media (prefers-reduced-motion: no-preference) {
+  .lb__list:not([hidden]) { transition: opacity var(--m-dur-2) var(--m-ease-out), transform var(--m-dur-2) var(--m-ease-out); }
+  @starting-style {
+    .lb__list:not([hidden]) { opacity: 0; transform: translate3d(0, -6px, 0); }
+    .lb__list.is-up:not([hidden]) { opacity: 0; transform: translate3d(0, 6px, 0); }
+  }
+}
+
+/* ---------- the About band: the photo moves a little slower than the page (wide screens; scroll-driven CSS only).
+   Scaled 1.12 around the red sign, travel ±3% of the band: the edges never show and the sign is never cropped. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) and (min-width: 768px) {
+    html.js .about__bg img { transform-origin: 60% 30%; animation: m-about-par linear both; animation-timeline: view(); animation-range: cover 0% cover 100%; }
+  }
+}
+@keyframes m-about-par { from { transform: translate3d(0, -3%, 0) scale(1.12); } to { transform: translate3d(0, 3%, 0) scale(1.12); } }
+
+/* ---------- About: the statement scrub (class set by motion.js). The section becomes one screen tall plus the hold;
+   picture, scrim and copy share one grid cell and stick for the hold, so nothing is rescaled or cropped. */
+:root { --m-about-pin: 75svh; }
+@media (max-width: 767px) { :root { --m-about-pin: 55svh; } }
+.about.m-scrub { display: grid; align-items: start; height: calc(100svh + var(--m-about-pin)); view-timeline: --m-about block; }
+.about.m-scrub > .about__bg, .about.m-scrub > .about__scrim, .about.m-scrub > .about__in {
+  grid-area: 1 / 1; position: sticky; inset: 0 auto auto; height: 100svh; width: 100%;
+}
+.about.m-scrub > .about__in { display: grid; align-content: center; margin-block: 0; padding-block: var(--hdr) var(--s9); }
+.about.m-scrub .about__bg img { animation: none; transform: none; }
+.about.m-scrub .about__statement .w {
+  display: inline-block;                        /* so each word can lift; breaks stay at the spaces, as in the static text */
+  animation: m-word linear both; animation-timeline: --m-about; animation-range: contain var(--a, 0%) contain var(--b, 100%);
+}
+.about.m-scrub .about__fact { animation: m-fact linear both; animation-timeline: --m-about; animation-range: contain 84% contain 98%; }
+/* unlit words stay at .45 (3:1+ over the brighter photo, measured by the designer); each word also lifts a fraction of
+   an em as it lights, so the reveal reads as words arriving, not only a change of grey */
+@keyframes m-word { from { opacity: .45; translate: 0 .14em; } to { opacity: 1; translate: none; } }
+@keyframes m-fact { from { opacity: 0; transform: translate3d(0, var(--m-rise), 0); } to { opacity: 1; transform: none; } }
+
+/* ---------- the filter (view transition): leavers go first, the rest move, newcomers arrive last */
+::view-transition-group(*) { animation-duration: var(--m-dur-move); animation-timing-function: var(--m-ease-move); animation-delay: 100ms; }
+::view-transition-old(*):only-child { animation: m-vt-out 260ms var(--m-ease-in) both; }
+::view-transition-new(*):only-child { animation: m-vt-in var(--m-dur-move) var(--m-ease-out) both; animation-delay: 300ms; }
+::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+/* a card that stays only moves: its new picture travels, never a blend of two heights (which doubled the price) */
+::view-transition-old(*) { animation: none; opacity: 0; }
+::view-transition-new(*) { animation: none; }
+@keyframes m-vt-out { to { opacity: 0; transform: scale(.97); } }
+@keyframes m-vt-in { from { opacity: 0; transform: translateY(24px); } }
+
+/* ---------- the pinned break: enter (heading) -> hold -> exit, scrubbed by the sheet that covers it.
+   Desktop and landscape: the copy rises 80px and fades before the sheet's edge reaches it (it never slices a line).
+   Portrait: the copy sits at the bottom and leaves with the sheet, riding above its edge; it is fully faded by 28% of
+   the sheet's travel, before its top can reach the fixed header (checked at 390 and 768).
+   Both end hidden (visibility), so the faded actions can be neither focused nor clicked. */
+@supports (animation-timeline: view()) {
+  /* the sheet overlaps the break's last stage-height: it covers the stage during the LAST --stage of the break's
+     contain range (break top at the top of the screen -> break bottom at the bottom). Measured from that end, the
+     range is the sheet's travel whatever the sheet's own height */
+  html.m-on .vb { view-timeline: --m-sheet block; }
+  html.m-on .vb__copy {
+    animation: m-vb-exit linear both; animation-timeline: --m-sheet;
+    animation-range: contain calc(100% - var(--stage) * .98) contain calc(100% - var(--stage) * .68);
+  }
+  @media (orientation: portrait) and (max-width: 1100px) {
+    html.m-on .vb__copy { animation-name: m-vb-ride; animation-range: contain calc(100% - var(--stage)) contain 100%; }
+  }
+}
+@keyframes m-vb-exit {
+  0% { visibility: visible; }
+  99.9% { visibility: visible; }
+  100% { opacity: 0; visibility: hidden; transform: translate3d(0, calc(-1 * var(--m-exit)), 0); }
+}
+@keyframes m-vb-ride {
+  0% { opacity: 1; visibility: visible; }
+  8% { opacity: 1; }
+  27.9% { visibility: visible; }
+  28% { opacity: 0; visibility: hidden; }
+  100% { opacity: 0; visibility: hidden; transform: translate3d(0, calc(-1 * var(--stage, 100svh)), 0); }
+}
+/* without scroll-driven animations: the same exit, time-based and reversible, when the sheet passes a line */
+html.m-on.m-noscrub .vb__copy { transition: opacity var(--m-dur-3) var(--m-ease-in), transform var(--m-dur-3) var(--m-ease-in), visibility 0s linear 0s; }
+html.m-on.m-noscrub .vb.is-covering .vb__copy {
+  opacity: 0; visibility: hidden; transform: translate3d(0, calc(-1 * var(--m-exit)), 0);
+  transition: opacity var(--m-dur-3) var(--m-ease-in), transform var(--m-dur-3) var(--m-ease-in), visibility 0s linear var(--m-dur-3);
+}
+
+/* ---------- the video toggle: one state carrier, data-paused (its label says what a press will do) */
+.vb__toggle .vb__i-pause { display: block; }
+.vb__toggle .vb__i-play { display: none; }
+.vb__toggle[data-paused] .vb__i-pause { display: none; }
+.vb__toggle[data-paused] .vb__i-play { display: block; }
+
+/* ---------- reduced motion: the authored still. Nothing hidden, nothing travels, the walk-around swaps instantly. */
+@media (prefers-reduced-motion: reduce) {
+  .m-h, .m-r, .m-c, .m-f, .m-o, .m-o > :first-child, .map__pin.m-p { opacity: 1 !important; transform: none !important; clip-path: none !important; }
+  .map__pin.m-p { transform: translate(-50%, -100%) !important; }
+  .m-h .ln__i { transform: none !important; }
+  html .vb__copy { animation: none !important; opacity: 1 !important; transform: none !important; }
+  html .hero__media, html .hero__copy, html .hero__media img, html .hdr__in, html .about__bg img { animation: none !important; transform: none !important; opacity: 1 !important; }
+  .about__statement .w, .about__fact { animation: none !important; opacity: 1 !important; transform: none !important; translate: none !important; }
+}
