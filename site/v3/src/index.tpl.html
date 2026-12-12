@@ -10,8 +10,6 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100,400..800&display=swap" rel="stylesheet">
-<link rel="preload" as="image" media="(orientation: landscape), (min-width: 1101px)" imagesrcset="{{HERO_SRCSET}}" imagesizes="100vw" fetchpriority="high">
-<link rel="preload" as="image" media="(orientation: portrait) and (max-width: 1100px)" imagesrcset="img/hero-cand-s580-1440.webp 1440w, img/hero-cand-s580-2048.webp 2048w" imagesizes="100vw" fetchpriority="high">
 <link rel="stylesheet" href="styles.css?v={{V}}">
 <link rel="stylesheet" href="motion.css?v={{V}}">
 <script>
@@ -534,8 +532,13 @@
   <!-- the closing wordmark: typed (the published logo is a small raster; a vector is still awaited), sized to the column -->
   <div class="wrap ftr__markw"><p class="ftr__mark">Executive Motor&nbsp;Carz</p></div>
   <div class="wrap ftr__base">
-    <p>© 2026 Executive Motor Carz</p>
-    <p><span>Inventory as of {{DATE}}</span> · <a href="https://executivemotorcarz.com/privacy-policy">Privacy</a></p>
+    <p class="ftr__copy">© 2026 Executive Motor Carz</p>
+    <ul class="ftr__legal" aria-label="Legal">
+      <li><a href="https://executivemotorcarz.com/privacy">Privacy Policy</a></li>
+      <li><a href="https://executivemotorcarz.com/terms">Terms of Use</a></li><!-- target to confirm: /terms does not exist on the current site yet -->
+      <li><a href="https://executivemotorcarz.com/sitemap">Sitemap</a></li>
+    </ul>
+    <p class="ftr__pow">Powered by <a href="https://www.allautonetwork.com/" target="_blank" rel="noopener">All Auto Network<span class="sr"> (opens in a new tab)</span></a></p>
   </div>
 </footer>
 

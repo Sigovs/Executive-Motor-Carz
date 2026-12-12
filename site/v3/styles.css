@@ -428,39 +428,42 @@ html:not(.js) .walk::after { display: none; }
    equal dark tiles per body type (a small silver cut-out on a soft contact shadow, the label in tracked caps, the
    count), then the marques in the same tile language */
 .shop { margin-top: var(--s12); padding-top: var(--s9); border-top: 1px solid var(--line-1); }
-.shop__top { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: var(--s5) var(--s8); margin-bottom: var(--s8); }
+.shop__top { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: var(--s5) var(--s8); margin-bottom: var(--s7); }
 .shop__eye { font-size: var(--fs-small); font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--red-ink); }
 .shop__h { margin-top: var(--s3); font-size: var(--fs-h2); font-weight: 700; line-height: 1.02; letter-spacing: -.03em; }
 .shop__line { margin-top: var(--s4); font-size: var(--fs-lead); color: var(--ink-2); }
 .shop__bodies { display: grid; gap: var(--s4); }
-.shop__bodies { grid-template-columns: repeat(4, minmax(0, 1fr)); }   /* four across from 1024; 2 x 2 below, never 3 + 1 */
+/* round T: quiet tiles. No panel, no fill: a faint hairline on the floor's ground, the car at (never above) its native
+   size on a common baseline with a soft contact shadow, the label and count close beneath, everything on the centre
+   axis. Resting: dimmed (car .75, label in the secondary ink); hover / focus: full strength, the hairline brightens.
+   Nothing moves. Tiles are capped at 300px wide, so at 2560 a small car never sits in a huge empty tile. */
+.shop__bodies { grid-template-columns: repeat(4, minmax(0, 300px)); }
 @media (max-width: 1023px) { .shop__bodies { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-/* one tile for both rows: the same panel, padding and height; a media block centred in the space above; the label and
-   the count centred on the same axis, in the same place in every tile. Hover changes colour only, never position. */
 .shop__tile {
-  display: grid; grid-template-rows: minmax(0, 1fr) auto auto; justify-items: center; align-items: center; text-align: center;
-  height: 100%; min-height: 200px; padding: var(--s6) var(--s4) var(--s5);
-  position: relative; background: var(--surf); border: 1px solid var(--line-2); border-radius: var(--r); box-shadow: var(--surf-hi); color: var(--ink-1); text-decoration: none;
-  transition: border-color var(--t-fast) var(--ease), background-color var(--t-fast) var(--ease);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+  height: 100%; min-height: 164px; padding: var(--s5) var(--s4);
+  position: relative; border: 1px solid rgb(var(--lite) / .1); border-radius: var(--r); color: var(--ink-2); text-decoration: none;
+  transition: border-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
 }
-.shop__tile:hover { border-color: var(--edge-hover); background: var(--surf-raised); }
-.shop__tile:focus-visible { outline: 2px solid var(--ink-1); outline-offset: 3px; }
-.shop__media { position: relative; display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; min-height: 72px; }
-/* cars: one scale for the set (the widest car is 58% of the tile, capped), each centred on the tile's axis, on a
-   soft contact shadow */
-.shop__car { position: relative; z-index: 1; width: calc(min(66%, 220px) * var(--r)); height: auto; }   /* the widest car: ~59% of the tile */
+.shop__tile:hover { border-color: var(--edge-hover); color: var(--ink-1); }
+.shop__tile:focus-visible { outline: 2px solid var(--ink-1); outline-offset: 3px; color: var(--ink-1); }
+/* the media box is as tall as the tallest car; every car sits on its floor (one baseline) */
+.shop__media { position: relative; display: flex; align-items: flex-end; justify-content: center; width: 100%; height: 48px; }
+.shop__car { position: relative; z-index: 1; display: block; width: auto; max-width: none; height: auto; opacity: .75; transition: opacity var(--t-fast) var(--ease); }   /* the width / height attributes are the source's own pixels: 1x, never stretched */
+.shop__tile:hover .shop__car, .shop__tile:focus-visible .shop__car { opacity: 1; }
 .shop__media:has(.shop__car)::after {
-  content: ''; position: absolute; left: 50%; top: calc(50% + 14px); width: min(72%, 240px); height: 16px; transform: translateX(-50%);
-  background: radial-gradient(closest-side, rgba(0, 0, 0, .7), rgba(0, 0, 0, 0));
+  content: ''; position: absolute; left: 50%; bottom: -5px; width: 132px; height: 12px; transform: translateX(-50%);
+  background: radial-gradient(closest-side, rgba(0, 0, 0, .65), rgba(0, 0, 0, 0));
 }
 .shop__name { margin-top: var(--s4); font-size: var(--fs-meta); font-weight: 600; letter-spacing: .02em; line-height: 1.3; }   /* sentence case: "SUVs" keeps its lowercase s */
-.shop__n { margin-top: var(--s1); font-size: var(--fs-small); color: var(--ink-2); white-space: nowrap; }
+.shop__n { margin-top: 2px; font-size: var(--fs-small); color: var(--ink-2); white-space: nowrap; }
 @media (max-width: 767px) {
   .shop { margin-top: var(--s11); padding-top: var(--s7); }
-  .shop__top { margin-bottom: var(--s6); }
+  .shop__top { margin-bottom: var(--s5); }
   .shop__bodies { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s3); }
-  .shop__tile { min-height: 168px; padding: var(--s5) var(--s3) var(--s4); }
-  .shop__car { width: calc(min(66%, 170px) * var(--r)); }
+  .shop__tile { min-height: 148px; padding: var(--s4) var(--s3); }
+  .shop__car { width: calc(var(--r) * 120px); }      /* phones: one common scale, below native, 24px clear of the tile edges */
+  .shop__media::after { width: 112px; }
 }
 
 /* Shop by make (round P): the marks of every make in stock in one full-bleed band, no cards and no labels, moving slowly
@@ -468,7 +471,7 @@ html:not(.js) .walk::after { display: none; }
    the content column; a mask fades both ends so the marks arrive from and leave into the ground. Resting marks are dimmed
    to one value; hover or focus brings one to full ink, and hover or focus anywhere in the band holds it still.
    makes.js: pauses off screen, brings a keyboard-focused mark into view and resumes from where it stopped. */
-.mk { position: relative; margin-top: var(--s12); }   /* a direct child of the full-width floor section: full bleed without 100vw (no scrollbar width) */
+.mk { position: relative; margin-top: var(--s10); }   /* a direct child of the full-width floor section: full bleed without 100vw (no scrollbar width) */
 .mk__vp {
   overflow: hidden; overflow: clip; padding-block: var(--s4);   /* clip: focus must not scroll the band (makes.js places it) */
   -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 16%, #000 84%, transparent 100%);
@@ -1025,12 +1028,20 @@ html.js .fld__i--plain.is-enhanced { display: none; }
   white-space: nowrap; color: var(--ink-1);
 }
 .ftr__base {
-  display: flex; justify-content: space-between; flex-wrap: wrap; gap: var(--s2) var(--s7); margin-top: var(--s6); padding-top: var(--s3);
+  display: flex; align-items: center; flex-wrap: wrap; gap: 0 var(--s7); margin-top: var(--s6); padding-top: var(--s3);
   background: linear-gradient(var(--line-2), var(--line-2)) top / 100% 1px no-repeat content-box;   /* the hairline spans the content column only */
 }
-.ftr__base a { color: var(--ink-2); text-underline-offset: 3px; display: inline-block; padding: 12px 0; }
-.ftr__base a:hover { color: var(--ink-1); }
-.ftr__base p { display: flex; align-items: center; flex-wrap: wrap; gap: 0 .35em; }
+.ftr__base a { color: var(--ink-2); text-decoration: none; text-underline-offset: 3px; display: inline-flex; align-items: center; min-height: 44px; }
+.ftr__base a:hover { color: var(--ink-1); text-decoration: underline; }
+.ftr__copy { display: flex; align-items: center; min-height: 44px; }
+.ftr__legal { display: flex; flex-wrap: wrap; gap: 0 var(--s6); }
+.ftr__pow { margin-left: auto; display: flex; align-items: center; white-space: pre; }   /* the space before the link is the text's own */
+/* below 900 the row would wrap with powered-by stranded on the right: three deliberate lines instead */
+@media (max-width: 899px) {
+  .ftr__base { flex-direction: column; align-items: flex-start; }
+  .ftr__legal { column-gap: var(--s5); }
+  .ftr__pow { margin-left: 0; }
+}
 @media (max-width: 767px) {
   .ftr { padding-top: var(--s9); }
   .ftr__top { grid-template-columns: minmax(0, 1fr); row-gap: var(--s5); }
@@ -1039,12 +1050,13 @@ html.js .fld__i--plain.is-enhanced { display: none; }
   .ftr__social { flex-direction: row; flex-wrap: wrap; gap: 0 var(--s5); }
   .ftr__markw { margin-top: var(--s8); }
   .ftr__mark { white-space: normal; font-size: calc(100cqi / var(--mark-k2, 5.9)); }
+
 }
 
 /* ---------- round N · light on the surfaces.
    The lit edge: a 1px ring over each lit surface's own border, in the Sell glass pane's language (brightest at the top-left,
    gone by the bottom-right), quieter than the pane. It sits on the border only, never over a photo. */
-.car::before, .shop__tile::before, .feat__info::before, .rev__card::before, .search__row::before, .floor__empty::before {
+.car::before, .feat__info::before, .rev__card::before, .search__row::before, .floor__empty::before {
   content: ''; position: absolute; inset: -1px; z-index: 3; pointer-events: none; border-radius: inherit; padding: 1px;
   background: linear-gradient(135deg, rgb(var(--lite) / .24) 0%, rgb(var(--lite) / .08) 28%, rgb(var(--lite) / .02) 64%, transparent 100%);   /* the glass pane's edge light, quieter */
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
