@@ -173,13 +173,19 @@
     <div class="wrap">
       <div class="floor__head">
         <h2 class="h2" id="floor-h">Walk the&nbsp;floor.</h2>
-        <p class="floor__meta"><span>{{COUNT}} cars · updated {{DATE}}</span> <a class="lnk" href="https://executivemotorcarz.com/inventory">Full inventory <span aria-hidden="true">→</span></a></p>
       </div>
       <!-- The search bar: every option and count comes from the listings (build.py). Changing a choice filters the cards
            here; the button opens the dealer's own inventory search with the same choices (parameters verified). Without
            scripts the bar is not shown; the Shop by links below go straight to the dealer's filtered inventory. -->
       <form class="search" id="search" action="{{INV}}" method="get" role="search" aria-label="Search the cars on the floor" hidden>
         <div class="search__row">
+          <div class="fld search__fld" data-lb data-key="year">
+            <label class="fld__l" id="syL">Year<input class="fld__i fld__i--plain" type="text" id="sy" name="sy" value="" hidden></label>
+            <div class="lb" hidden>
+              <div class="fld__i lb__btn" role="combobox" tabindex="0" id="syC" aria-labelledby="syL syC" aria-haspopup="listbox" aria-expanded="false" aria-controls="syList"><span class="lb__v" data-ph="Any year">Any year</span><svg class="lb__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></div>
+              <ul class="lb__list" role="listbox" id="syList" aria-labelledby="syL" tabindex="-1" hidden>{{S_YEAR}}</ul>
+            </div>
+          </div>
           <div class="fld search__fld" data-lb data-key="make">
             <label class="fld__l" id="smL">Make<input class="fld__i fld__i--plain" type="text" id="sm" name="sm" value="" hidden></label>
             <div class="lb" hidden>
@@ -194,13 +200,6 @@
               <ul class="lb__list" role="listbox" id="sdList" aria-labelledby="sdL" tabindex="-1" hidden>{{S_MODEL}}</ul>
             </div>
           </div>
-          <div class="fld search__fld" data-lb data-key="body">
-            <label class="fld__l" id="sbL">Body type<input class="fld__i fld__i--plain" type="text" id="sb" name="sb" value="" hidden></label>
-            <div class="lb" hidden>
-              <div class="fld__i lb__btn" role="combobox" tabindex="0" id="sbC" aria-labelledby="sbL sbC" aria-haspopup="listbox" aria-expanded="false" aria-controls="sbList"><span class="lb__v" data-ph="Any type">Any type</span><svg class="lb__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></div>
-              <ul class="lb__list" role="listbox" id="sbList" aria-labelledby="sbL" tabindex="-1" hidden>{{S_BODY}}</ul>
-            </div>
-          </div>
           <div class="fld search__fld" data-lb data-key="price">
             <label class="fld__l" id="spL">Price<input class="fld__i fld__i--plain" type="text" id="sp" name="sp" value="" hidden></label>
             <div class="lb" hidden>
@@ -208,16 +207,18 @@
               <ul class="lb__list" role="listbox" id="spList" aria-labelledby="spL" tabindex="-1" hidden>{{S_PRICE}}</ul>
             </div>
           </div>
-          <div class="fld search__fld" data-lb data-key="year">
-            <label class="fld__l" id="syL">Year<input class="fld__i fld__i--plain" type="text" id="sy" name="sy" value="" hidden></label>
+          <a class="btn btn--red search__go" href="{{INV}}" data-base="{{INV}}">View inventory</a>
+        </div>
+        <!-- body type comes from the Shop by tiles (no dropdown in the bar, round X); it is kept here, hidden, so the filter
+             and the dealer link still carry it, and shown as a removable chip below -->
+          <div class="fld search__fld search__fld--body" data-lb data-key="body" hidden>
+            <label class="fld__l" id="sbL">Body type<input class="fld__i fld__i--plain" type="text" id="sb" name="sb" value="" hidden></label>
             <div class="lb" hidden>
-              <div class="fld__i lb__btn" role="combobox" tabindex="0" id="syC" aria-labelledby="syL syC" aria-haspopup="listbox" aria-expanded="false" aria-controls="syList"><span class="lb__v" data-ph="Any year">Any year</span><svg class="lb__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></div>
-              <ul class="lb__list" role="listbox" id="syList" aria-labelledby="syL" tabindex="-1" hidden>{{S_YEAR}}</ul>
+              <div class="fld__i lb__btn" role="combobox" tabindex="0" id="sbC" aria-labelledby="sbL sbC" aria-haspopup="listbox" aria-expanded="false" aria-controls="sbList"><span class="lb__v" data-ph="Any type">Any type</span><svg class="lb__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></div>
+              <ul class="lb__list" role="listbox" id="sbList" aria-labelledby="sbL" tabindex="-1" hidden>{{S_BODY}}</ul>
             </div>
           </div>
-          <a class="btn btn--red search__go" href="{{INV}}" data-base="{{INV}}"><span>Search <span class="n" data-count>{{COUNT}}</span>&nbsp;<span data-noun>cars</span></span></a>
-        </div>
-        <p class="search__meta"><span id="searchStatus" aria-live="polite"></span><button class="search__clear" type="button" hidden>Clear all</button></p>
+        <p class="search__meta"><button class="search__chip" type="button" hidden><span data-chip></span><span aria-hidden="true">&times;</span><span class="sr"> (remove this filter)</span></button><span id="searchStatus" aria-live="polite"></span><button class="search__clear" type="button" hidden>Clear all</button></p>
       </form>
       <p class="sr" id="walkHint">Left and right arrow keys walk around the car.</p>
       <ul class="cars" id="cars">{{CARDS}}</ul>
@@ -277,7 +278,7 @@
         {{FEAT_COND}}
         <div class="ctas feat__ctas">
           <a class="btn btn--red" href="{{FEAT_URL}}">View this car</a>
-          <a class="lnk lnk--d" href="tel:+18475493333">Call (847) 549&#8209;3333</a>
+          <a class="btn btn--line" href="tel:+18475493333">Call (847) 549&#8209;3333</a>
         </div>
       </div></div>
       </div>
@@ -300,6 +301,13 @@
       <div class="sell__copy">
         <h2 class="h2" id="sell-h">Sell us your&nbsp;car.</h2>
         <p class="sell__lead">Year, make, model and mileage are enough to start an&nbsp;offer.</p>
+        <!-- the process, in the words of their current sell page (executivemotorcarz.com/sell-your-car, "It's easy as 1-2-3":
+             send the details, they evaluate and quote, you're paid in full and they can arrange pick-up) -->
+        <ol class="sell__steps">
+          <li><span class="sell__n" aria-hidden="true">1</span><b>Submit</b><span>Send the year, make, model and mileage with the&nbsp;form.</span></li>
+          <li><span class="sell__n" aria-hidden="true">2</span><b>Review</b><span>We evaluate the car and come back with a&nbsp;quote.</span></li>
+          <li><span class="sell__n" aria-hidden="true">3</span><b>Get paid</b><span>You are paid in full, and we can arrange to pick the car&nbsp;up.</span></li>
+        </ol>
       </div>
       <div class="sell__panel">
         <form class="offer" id="offer" action="https://executivemotorcarz.com/sell-your-car" method="get" novalidate data-endpoint="" data-state="idle">
@@ -335,7 +343,7 @@
           </div>
           <div class="offer__act">
             <button class="btn btn--red offer__go" type="submit"><span class="offer__idle">Get my offer</span><span class="offer__busy" aria-hidden="true">Sending…</span></button>
-            <p class="offer__alt">Or call <a href="tel:+18475493333">(847)&nbsp;549&#8209;3333</a></p>
+            <a class="btn btn--line offer__call" href="tel:+18475493333">Call (847)&nbsp;549&#8209;3333</a>
           </div>
           <div class="offer__msg offer__msg--fail" id="offerFail" tabindex="-1" hidden>
             <p><strong>That didn’t go through.</strong> Your details are still here. Try again, or call <a href="tel:+18475493333">(847)&nbsp;549&#8209;3333</a>.</p>
@@ -392,7 +400,7 @@
         <p class="rev__stars rev__stars--lg" aria-hidden="true">★★★★★</p>
         <p class="rev__count">{{REV_COUNT}} reviews on Google</p>
         <a class="lnk" href="{{GURL}}">Read every review <span aria-hidden="true">→</span></a>
-        <p class="rev__note">Quoted as shown on Google, {{REV_FETCHED}}.</p>
+        <p class="rev__note">Quoted verbatim from Google and DealerRater, {{REV_FETCHED}}.</p>
       </div>
       <div class="rev__main">{{REV_LEAD}}</div>
       <div class="rev__railhead">
@@ -423,7 +431,10 @@
       <div class="about__copy">
         <h2 class="about__label" id="about-h">About Executive Motor&nbsp;Carz</h2>
         <p class="about__statement" data-words>{{STATEMENT}}</p>
-        <p class="about__fact"><a href="{{BBB}}">BBB A+</a>, accredited since 2015 <span aria-hidden="true">·</span> <a class="about__lnk" href="#visit">Book a showing <span aria-hidden="true">→</span></a></p>
+        <div class="about__fact">
+          <a class="btn btn--red about__cta" href="#visit">Book a showing</a>
+          <a class="about__bbb" href="{{BBB}}" aria-label="BBB Accredited Business, A+ rating, accredited since 2015"><img src="img/bbb-mark-149x56.png" width="149" height="56" alt="" loading="lazy" decoding="async"><span aria-hidden="true">A+ rating · accredited since 2015</span></a>
+        </div>
       </div>
     </div>
   </section>
@@ -439,7 +450,6 @@
       </div>
       <div class="ig__ctl">
         <a class="lnk lnk--d ig__follow" href="https://www.instagram.com/executivemotorcarz/" target="_blank" rel="noopener">Follow on Instagram <span aria-hidden="true">→</span></a>
-        <button class="ig__btn ig__toggle" type="button" hidden><svg class="ig__i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg><svg class="ig__i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5Z"/></svg><span class="sr">Pause the reels</span></button>
         <button class="ig__btn ig__prev" type="button" aria-controls="igRail" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 6-6 6 6 6"/></svg><span class="sr">Previous</span></button>
         <button class="ig__btn ig__next" type="button" aria-controls="igRail" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 6 6 6-6 6"/></svg><span class="sr">Next</span></button>
       </div>

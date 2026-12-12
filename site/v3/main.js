@@ -317,8 +317,15 @@
       const q = [];
       Object.entries(fields).forEach(([k, f]) => { const o = f.opts.find((x) => x.getAttribute('aria-selected') === 'true'); if (o && o.dataset.q) q.push(o.dataset.q); });
       go.href = go.dataset.base + (q.length ? `?${q.join('&')}` : '');
-      countEl.textContent = hits.length;
-      $('[data-noun]', go).textContent = hits.length === 1 ? 'car' : 'cars';
+      if (countEl) countEl.textContent = hits.length;                       // (round X: the button no longer shows a count)
+      const noun = $('[data-noun]', go); if (noun) noun.textContent = hits.length === 1 ? 'car' : 'cars';
+      // a body type chosen from a Shop by tile shows as a removable chip (the bar has no body dropdown)
+      const chip = $('.search__chip', search);
+      if (chip && fields.body) {
+        const o = fields.body.opts.find((x) => x.getAttribute('aria-selected') === 'true' && x.dataset.value);
+        chip.hidden = !o;
+        if (o) $('[data-chip]', chip).textContent = o.dataset.label || o.dataset.value;
+      }
       clears.forEach((b) => { b.hidden = !any; });
       refresh();
       document.dispatchEvent(new CustomEvent('floor:filter'));     // for the motion layer: cards shown by a filter appear at rest
@@ -341,6 +348,8 @@
       if (focus) fields.make.btn.focus();
     };
     clears.forEach((b) => b.addEventListener('click', () => clearAll(true)));
+    const chipBtn = $('.search__chip', search);
+    if (chipBtn) chipBtn.addEventListener('click', () => { fields.body.set(''); apply(true); fields.make.btn.focus(); });
     search.addEventListener('submit', (e) => { e.preventDefault(); location.href = go.href; });
     // Shop by: a body tile or a marque sets the bar (alone) and returns to the cards
     $$('[data-set-body], [data-set-make]').forEach((a) => a.addEventListener('click', (e) => {

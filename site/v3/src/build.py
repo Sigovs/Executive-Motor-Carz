@@ -16,7 +16,7 @@ SITE = V3.parent
 sys.path.insert(0, str(SRC))
 from frames import frames, listing_id  # noqa: E402
 
-VERSION = '58'
+VERSION = '74'
 
 inv = json.loads((SITE / 'data/inventory.json').read_text(encoding='utf-8'))
 cars = inv['cars']
@@ -69,13 +69,22 @@ REVIEWS = (
                   'It felt more like we were with a friend who knows everything about luxury cars, down to every last detail,')),
     ('Kostiantyn M.', ('I bought a Porsche Cayenne for my wife, and she is extremely happy with the purchase!',
                        'The service was very professional, and they took the time to answer all of our questions and make everything easy.')),
+    ('Kay', ('Small shop so you get very personal attention. They contacted me promptly and since I was out of state, they offered a Zoom call to look at the car in detail.',
+             'Like buying a car from your knowledgeable cousin.')),
+    ('Chris', ('I had a fantastic experience buying my dream car at EMC. Matt was patient, knowledgeable, and transparent. '
+               'My paperwork was easy and stress free. I will always remember buying my dream car. I highly recommend this dealership!',)),
+    ('irrigatorsllc', ('I bought a rare decked out 2021 Evora Gt from these guys.',
+                       'The car was exactly as described. I bought this car sight unseen.')),
     ('Martin D.', ('A fantastic car dealership; I am very happy with my new purchase.',
                    'They offer a selection of high-quality, meticulously maintained vehicles with full Carfax reports at fair prices.',
                    'They gave us time to think and did not push for a sale.')),
+    ('j.weber', ('Not only did I get the car I always wanted but the whole experience was a lot of fun and a memorable experience for my wife and I.',)),
+    ('JJF', ('In my 35 years of car shopping/buying/selling (roughly 20 cars), I have never gotten the quality of service, clarity and responsiveness I received from EMC.',
+             'The car was exactly as explained, no surprises, and no games.')),
     ('Chris Drives Cars', ('Bought a fantastic Porsche 911 Carrera 4 from these guys.',
                            'Some of the most professional people I\u2019ve dealt with, fantastic car, was better quality than I expected and I could not be happier.')),
-    ('Chris', ('I had a fantastic experience buying my dream car at EMC. Matt was patient, knowledgeable, and transparent. '
-               'My paperwork was easy and stress free. I will always remember buying my dream car. I highly recommend this dealership!',)),
+    ('E Bublitz', ('I made the drive down from WI to view and drive the car and found the vehicle to be even better than expected.',
+                   'Arsh was fantastic throughout the process, very responsive, informative, and not pushy, making the purchase a great experience.')),
 )
 
 def esc(s): return html.escape(s or '', quote=True)
@@ -260,7 +269,9 @@ def excerpt(who, parts):
 
 
 STARS = '<p class="rev__stars"><span aria-hidden="true">\u2605\u2605\u2605\u2605\u2605</span><span class="sr">5 out of 5 stars</span></p>'
-def rev_by(who): return f'{esc(who).replace(" ", "&nbsp;")} <span aria-hidden="true">\u00b7</span> Google, {esc(by[who]["date_label"])}'
+def rev_src(who): return by[who].get('source', 'Google')
+def rev_url(who): return by[who].get('source_url') if rev_src(who) != 'Google' else GURL
+def rev_by(who): return f'{esc(who).replace(" ", "&nbsp;")} <span aria-hidden="true">\u00b7</span> {esc(rev_src(who))}, {esc(by[who]["date_label"])}'
 assert len({w for w, _ in REVIEWS}) == len(REVIEWS) == len(rv['reviews']), 'every review once'
 lw, lp = REVIEWS[0]
 REV_LEAD = (f'<figure class="rev__lead">{STARS}<blockquote><p>\u201c{tail(esc(excerpt(lw, lp)))}\u201d</p></blockquote>'
@@ -268,7 +279,7 @@ REV_LEAD = (f'<figure class="rev__lead">{STARS}<blockquote><p>\u201c{tail(esc(ex
 REV_CARDS = ''.join(
     f'<li class="rev__card">{STARS}<blockquote><p>\u201c{tail(esc(excerpt(w, p)))}\u201d</p></blockquote>'
     f'<p class="rev__by">{rev_by(w)}</p>'
-    f'<a class="rev__read" href="{esc(GURL)}" aria-label="Read {esc(w)}\u2019s review on Google">Read on Google <span aria-hidden="true">\u2192</span></a></li>'
+    f'<a class="rev__read" href="{esc(rev_url(w))}" aria-label="Read {esc(w)}\u2019s review on {esc(rev_src(w))}">Read on {esc(rev_src(w))} <span aria-hidden="true">\u2192</span></a></li>'
     for w, p in REVIEWS[1:]) + (
     f'<li class="rev__card rev__card--all"><a class="rev__all" href="{esc(GURL)}"><span class="rev__allN">{REV_COUNT} reviews</span>'
     f'<span class="rev__allL">Read them all on Google <span aria-hidden="true">\u2192</span></span></a></li>')

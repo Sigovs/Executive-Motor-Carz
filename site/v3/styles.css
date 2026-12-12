@@ -297,19 +297,21 @@ html:not(.js) .hdr { position: absolute; }      /* no script, no state switch: t
   .floor { background: radial-gradient(ellipse 50% 150px at 78% 230px, rgb(var(--sign-glow) / .07), transparent 100%), radial-gradient(60% 30% at 50% 26%, rgb(var(--lite) / .045), transparent 70%), var(--n-1); }
 }
 .floor__head { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--s4) var(--s7); flex-wrap: wrap; }
-.floor__meta { display: flex; align-items: center; flex-wrap: wrap; gap: 0 var(--s6); font-size: var(--fs-meta); color: var(--ink-2); font-weight: 500; }
-.floor__meta .lnk { color: var(--ink-1); }
 
 /* the search bar: five custom listboxes and the dealer-search button on one dark panel */
 .search { position: relative; z-index: 5; margin-top: var(--s7); }
 .search[hidden] { display: none; }
 .search__row {
-  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)) auto; gap: var(--s4); align-items: end;
+  display: inline-flex; flex-wrap: wrap; justify-content: flex-start; gap: var(--s4); align-items: flex-end; max-width: 100%;   /* round X: one left-aligned group, the box hugs it */
   position: relative; padding: var(--s5) var(--s6) var(--s6); background: var(--surf); border: 1px solid var(--line-2); border-radius: var(--r); box-shadow: var(--surf-hi);
 }
 .search .fld__i { background: var(--n-1); }
 .search .lb__list { min-width: 280px; }
 .search__go { min-width: 180px; height: 52px; }
+.search__row .search__fld { flex: 0 0 clamp(170px, 13vw, 230px); }
+.search__chip { display: inline-flex; align-items: center; gap: var(--s2); min-height: 44px; padding: 0 var(--s4); border: 1px solid var(--edge-hover); border-radius: 999px; background: none; color: var(--ink-1); font-size: var(--fs-small); font-weight: 600; cursor: pointer; }
+.search__chip[hidden] { display: none; }
+.search__chip:hover { border-color: var(--edge-ctl); background: var(--fill-hover); }
 .search__meta { display: flex; align-items: center; flex-wrap: wrap; gap: 0 var(--s5); min-height: 44px; margin-top: var(--s2); font-size: var(--fs-meta); color: var(--ink-2); }
 .search__meta:has(#searchStatus:empty) { min-height: 0; margin: 0; }
 .search__clear { min-height: 44px; padding: 0 var(--s2); background: none; border: 0; cursor: pointer; font-weight: 600; color: var(--ink-1); text-decoration: underline; text-underline-offset: 3px; }
@@ -323,9 +325,11 @@ html:not(.js) .hdr { position: absolute; }      /* no script, no state switch: t
 .lb__n { flex: none; min-width: 2ch; text-align: right; font-size: var(--fs-small); color: var(--ink-2); }
 .lb__list.is-up { top: auto; bottom: calc(100% + var(--s1)); }
 @media (max-width: 1279px) {
-  .search__row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .search__row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) auto; width: 100%; }   /* 1024-1279: still one row, narrower fields */
+  .search__row .search__fld { flex: none; }
   .search__go { align-self: end; }
 }
+@media (max-width: 1023px) { .search__row { grid-template-columns: repeat(2, minmax(0, 1fr)); } .search__go { grid-column: 1 / -1; width: 100%; } }
 @media (max-width: 767px) {
   .search__row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s4) var(--s3); padding: var(--s4) var(--s4) var(--s5); }
   .search .lb__list { min-width: 240px; }
@@ -413,6 +417,16 @@ html:not(.js) .walk::after { display: none; }
 .car__cta { display: inline-flex; align-items: center; gap: var(--s2); min-height: 44px; font-size: var(--fs-meta); font-weight: 600; color: var(--ink-2); transition: color var(--m-dur-1, 160ms) var(--m-ease-ui, ease); }
 .car__arrow { display: inline-block; transition: transform var(--m-dur-1, 160ms) var(--m-ease-ui, ease); }
 .car:hover .car__cta, .car:focus-within .car__cta { color: var(--ink-1); }
+/* round X: the card's action. At rest a quiet link; on hover / focus of the card (pointer devices) it becomes the red
+   primary: the button's box is reserved at rest (same padding and height), so nothing moves. Touch: stays quiet. */
+.car__cta { min-height: 44px; padding: 0 var(--s4); border-radius: var(--r); background-color: transparent; }   /* the padded box is the button's, at rest too */
+@media (hover: hover) and (pointer: fine) {
+  .car:hover .car__cta, .car:focus-within .car__cta { background-color: var(--red); color: var(--on-red); box-shadow: 0 8px 24px -12px rgb(var(--red-glow) / .5); }
+  .car__cta { transition: background-color var(--lift-out) var(--lift-ease), color var(--lift-out) var(--lift-ease), box-shadow var(--lift-out) var(--lift-ease); }
+  .car:hover .car__cta, .car:focus-within .car__cta { transition-duration: var(--lift-in); }
+}
+/* narrow cards (1024 three across): the action takes its own line under the price, the same in every card */
+@container (max-width: 300px) { .car__foot { flex-direction: column; align-items: flex-start; gap: var(--s2); } }
 .car:hover .car__arrow, .car:focus-within .car__arrow { transform: translateX(4px); }
 @container (max-width: 340px) {
   .car__body { padding: var(--s4) var(--s5) var(--s5); }
@@ -525,7 +539,7 @@ html.js .mk.is-in .mk__track { will-change: transform; }
    the height the module may take (66% of the viewport, capped at 660px), so heading and module fit one screen at every
    desktop size and the module never stretches across a wide column. */
 .feat {
-  --feat-h: clamp(560px, 70svh, 700px); --thumb-h: clamp(76px, 4.8vw, 92px); --card-w: clamp(440px, 27vw, 520px);   /* round V: one size up, between the first and the compact versions */
+  --feat-h: clamp(610px, 70svh, 700px);   /* 610: the card with its two stacked buttons fits without growing the strip */ --thumb-h: clamp(76px, 4.8vw, 92px); --card-w: clamp(440px, 27vw, 520px);   /* round V: one size up, between the first and the compact versions */
   --feat-w: calc((var(--feat-h) - var(--thumb-h) - var(--s2)) * 4 / 3);
   position: relative; isolation: isolate; overflow-x: clip; padding: var(--s11) 0 var(--s13); border-top: 1px solid var(--line-1);   /* the module's light may reach the screen edge, never past it */
   background:
@@ -614,7 +628,10 @@ html:not(.js) .feat__thumbs { display: none; }
 .feat__specs dd { flex: 1 1 0; min-width: 45%; text-align: right; font-size: clamp(15px, .85vw, 16px); font-weight: 500; color: var(--ink-1); line-height: 1.3; overflow-wrap: anywhere; }
 .feat__cond { display: flex; align-items: center; gap: var(--s2); margin-bottom: var(--s4); font-size: var(--fs-small); font-weight: 500; color: var(--ink-2); }
 .feat__cond svg { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.feat__ctas { align-items: center; flex-wrap: nowrap; gap: var(--s3) var(--s6); margin-top: 0; }
+.feat__ctas { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s3); margin-top: 0; }   /* round X: two buttons to the card's width; stacked (primary on top) unless both labels fit in halves */
+.feat__ctas .btn { width: 100%; padding-inline: 20px; }
+.feat__info { container-type: inline-size; }
+@container (min-width: 470px) { .feat__ctas { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .feat__in { display: contents; }
 /* 1024-1279: one column, the photo and the card the same width, the card's head and specs side by side */
 @media (max-width: 1279px) {
@@ -623,7 +640,8 @@ html:not(.js) .feat__thumbs { display: none; }
   .feat__info { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); column-gap: var(--s7); align-items: start; padding: 40px; }
   .feat__name, .feat__price, .feat__vin, .feat__cond, .feat__ctas { grid-column: 1; }
   .feat__cond { margin: var(--s5) 0 0; }
-  .feat__ctas { margin-top: var(--s6); flex-wrap: wrap; }
+  .feat__ctas { margin-top: var(--s6); }
+  .feat__info .feat__ctas { grid-template-columns: minmax(0, 1fr); }   /* the stacked card's left column is too narrow for halves */
   .feat__specs { grid-column: 2; grid-row: 1 / span 5; margin: 0; }
 }
 @media (max-width: 767px) {
@@ -638,8 +656,6 @@ html:not(.js) .feat__thumbs { display: none; }
   .feat__t { height: auto; aspect-ratio: 1; }               /* six across at 390 stay at least 44px tall */
   .feat__info { display: flex; margin-inline: var(--pad); padding: 24px; }
   .feat__specs { margin: var(--s5) 0; }
-  .feat__ctas { flex-wrap: wrap; }
-  .feat__ctas .btn { flex: 1 1 100%; }
 }
 
 /* ---------- 4 · sell your car: an illustrative image (generated: a red 911's light bar in the rain), edge to edge; the
@@ -648,7 +664,13 @@ html:not(.js) .feat__thumbs { display: none; }
 .sell__bg, .sell__bg img { position: absolute; inset: 0; width: 100%; height: 100%; }
 /* the band is wider than 4:3, so the photo fills it by width and only y can move; below 1600 the photo is drawn wider than
    the band (anchored left, its own black left side falls off) so the lens and light bar move right, clear of the pane */
-@media (min-width: 1024px) and (max-width: 1599px) { .sell__bg img { width: 118%; right: auto; } }
+@media (min-width: 1024px) and (max-width: 1199px) { .sell__bg img { width: 118%; max-width: none; right: auto; } }
+/* round Z: with the form and the text side by side on the left, the photo is drawn wider (anchored left, its own black
+   left side falls away) so the lens and the light bar sit right of the text column */
+/* round Z2: with the unit centred (text left, glass right), the photo is drawn 126% wide from its left edge so the lens sits
+   at the pane's left edge and the light bar runs behind the glass and out past it to the right; the bar at the pane's
+   middle height (y 35%) */
+@media (min-width: 1200px) { .sell__bg img { right: auto; max-width: none; width: 126%; object-position: 0% 35%; } }
 .sell__bg img { object-fit: cover; object-position: 0% 22%; }   /* the band is ~2:1, so only y moves: the light bar sits at the pane's middle (1366-2560, measured), the black upper left under the heading */
 .sell__scrim {
   position: absolute; inset: 0; pointer-events: none;
@@ -656,18 +678,57 @@ html:not(.js) .feat__thumbs { display: none; }
     radial-gradient(48% 62% at 14% 26%, rgb(var(--shade) / .62), rgb(var(--shade) / .3) 55%, transparent 85%),   /* shaped around the heading */
     linear-gradient(180deg, rgb(var(--shade) / .5), transparent 22%);                                             /* under the header */
 }
-.sell__g { position: relative; width: 100%; align-self: stretch; align-content: center; grid-template-rows: auto auto; row-gap: 36px; padding-block: var(--hdr) 3svh; }   /* round W: one left column (heading, lead, the pane under them), optically centred in the band; the right half is the image's */
+.sell__g { position: relative; width: 100%; align-self: stretch; align-content: center; grid-template-rows: auto auto; row-gap: 28px; padding-block: calc(var(--hdr) + var(--s7)) var(--s9); }   /* round W: one left column (heading, lead, the pane under them), optically centred in the band; the right half is the image's */
 .sell__copy { grid-column: content-start / 7; grid-row: 1; }
-.sell__lead { margin-top: var(--s5); max-width: 22em; font-size: var(--fs-lead); line-height: 1.45; color: var(--ink-1); }
+/* round Z: the process as a quiet vertical list under the lead: a numeral, then the title and one line; hairlines between
+   rows, no box. The list is as wide as the lead. */
+.sell__steps { margin-top: var(--s7); max-width: 26em; }
+.sell__steps li { display: grid; grid-template-columns: 44px minmax(0, 1fr); column-gap: var(--s3); padding: var(--s4) 0; border-top: 1px solid rgb(var(--lite) / .18); }
+.sell__steps li:last-child { border-bottom: 1px solid rgb(var(--lite) / .18); }
+.sell__n { grid-row: 1 / span 2; font-size: 32px; font-weight: 700; line-height: 1; letter-spacing: -.02em; color: rgb(var(--lite) / .55); }
+.sell__steps b { font-size: 17px; font-weight: 600; line-height: 1.3; color: var(--ink-1); }
+.sell__steps li > span:last-child { grid-column: 2; margin-top: 2px; font-size: 15px; line-height: 1.45; color: rgb(var(--lite) / .9); }
+.sell__lead { margin-top: var(--s5); max-width: 24em; font-size: var(--fs-lead); line-height: 1.45; color: var(--ink-1); }
 /* the form on a pane of frosted glass (round O; the reference piece for the edge-light language). Layers, back to front:
    the blurred photo (backdrop-filter, the only blurred layer on the page) · a light warm tint and a faint diagonal sheen
    (background) · fine grain (::after) · the content · a 1px edge, bright at the top-left and gone by the bottom-right
    (::before, mask-composited) · a thin highlight along the top and a soft shade at the foot (inset shadows) · a wide,
    soft drop shadow so the pane floats off the photo. Static: nothing on it moves. */
+/* round Z: from 1200 up the form and the text are one unit on the left of the band: the glass pane, then (64px to its
+   right) the heading, the lead and the steps; the unit is centred vertically and the right of the band is the image.
+   Below 1200: one left column (heading and lead, the pane, the steps). */
+/* the text column now sits over the car's red body: a soft shade shaped around it only (its centre moves with the column),
+   strong enough for the step lines, falling off before the tail-light */
+@media (min-width: 1200px) {
+  .sell { --tx: 32%; }
+  .sell__scrim { background:
+      radial-gradient(ellipse 300px 290px at var(--tx) 52%, rgb(var(--shade) / .62), rgb(var(--shade) / .34) 55%, transparent 100%),
+      radial-gradient(48% 62% at 14% 26%, rgb(var(--shade) / .62), rgb(var(--shade) / .3) 55%, transparent 85%),
+      linear-gradient(180deg, rgb(var(--shade) / .5), transparent 22%); }
+}
+@media (min-width: 1440px) { .sell { --tx: 35%; } }
+@media (min-width: 1920px) { .sell { --tx: 37%; } }
+@media (min-width: 2200px) { .sell { --tx: 40%; } }
+@media (min-width: 1200px) {
+  .sell__g { display: flex; align-items: center; justify-content: center; column-gap: 64px; padding-inline: max(var(--pad), calc((100% - var(--maxw)) / 2)); }   /* round Z2: the unit centred both ways */
+  .sell .sell__panel { order: 2; flex: 0 0 auto; width: clamp(400px, 26vw, 440px); align-self: center; }
+  .sell__copy { order: 1; flex: 0 1 clamp(340px, 26vw, 480px); min-width: 0; }   /* text left, the glass right over the light bar */
+  .sell__copy .h2 { font-size: clamp(40px, 3.1vw, 56px); }
+  .sell__lead { font-size: 18px; max-width: 26em; }
+  .sell__steps { max-width: 30rem; }
+}
+@media (max-width: 1199px) {
+  .sell__copy { display: contents; }
+  .sell__copy > * { grid-column: content; }
+  .sell__copy > .h2 { order: 1; } .sell__lead { order: 2; } .sell .sell__panel { order: 3; grid-row: auto; } .sell__steps { order: 4; margin-top: 0; max-width: 440px; }
+}
+@media (min-width: 768px) and (max-width: 1199px) {
+  .sell__copy > *, .sell .sell__panel { justify-self: center; width: min(100%, 520px); max-width: none; }   /* tablet: one centred column */
+}
 .sell__panel {
   --pane-r: var(--m-frame-r, clamp(14px, 1.25vw, 20px));     /* the hero frame's corner: one radius for framed planes */
   position: relative; isolation: isolate;
-  grid-column: content-start / content-end; grid-row: 2; justify-self: start; align-self: start; width: min(100%, 520px);
+  grid-column: content-start / content-end; grid-row: 2; justify-self: start; align-self: start; width: min(100%, 440px);
   padding: var(--s7) var(--s7) var(--s7); border-radius: var(--pane-r);
   background: rgb(40 30 29 / .95);                            /* no backdrop-filter: a solid warm dark tint */
   box-shadow:
@@ -697,14 +758,22 @@ html:not(.js) .feat__thumbs { display: none; }
 /* the fields are glass too: darker translucent insets with a light edge, so the pane stays one material */
 .sell__panel .fld__i { height: 48px; border-radius: 8px; background: rgb(0 0 0 / .34) padding-box; border-color: rgb(var(--lite) / .56); }   /* edge 3:1+ against fill and pane (measured) */
 .sell__panel .fld__i:hover { border-color: rgb(var(--lite) / .78); }
+/* states: focus brightens the edge and adds the page's red light around it (no layout shift); a filled field's fill lifts a
+   touch; disabled reads as such; invalid keeps the red-ink edge */
+.sell__panel .fld__i:focus, .sell__panel .fld__i:focus-visible { outline: none; border-color: rgb(var(--lite) / .95); box-shadow: 0 0 0 3px rgb(var(--red-glow) / .35), 0 0 18px rgb(var(--red-glow) / .25); }
+.sell__panel input.fld__i:not(:placeholder-shown), .sell__panel .lb__btn:has(.lb__v:not([data-empty])) { background-color: rgb(0 0 0 / .44); }
+.sell__panel .fld__i:disabled, .sell__panel .fld__i[aria-disabled="true"] { opacity: .5; cursor: not-allowed; }
+.sell__panel .fld__i[aria-invalid="true"]:focus { box-shadow: 0 0 0 3px rgb(var(--red-glow) / .45); }
 .sell__panel .fld__i::placeholder, .sell__panel .lb__v[data-empty] { color: rgb(var(--lite) / .7); }
 .sell__panel .fld__l { color: var(--ink-1); }
-.sell__panel .offer__grid { gap: var(--s4) var(--s4); }
-.sell__panel .offer__act { margin-top: var(--s6); }
+.sell__panel .offer__grid { gap: var(--s5); }   /* label to field 6px, field to the next label 20px */
+.sell__panel .fld__l { margin-bottom: 6px; font-size: var(--fs-small); font-weight: 600; letter-spacing: .01em; }
+.sell__panel .offer__act { margin-top: var(--s6); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s3); }
+.sell__panel .offer__act .btn { width: 100%; padding-inline: 20px; }   /* primary on top, the call as the outline secondary */
+.offer__call { border-radius: 8px; }
 .sell__panel .offer__go { border-radius: 8px; }
-.sell__panel .offer__alt { color: var(--ink-1); }
 .sell__panel .lb__list { border-radius: 8px; }
-.sell__panel .offer__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }   /* Year | Make, Model | Mileage: a compact pane */
+.sell__panel .offer__grid { grid-template-columns: minmax(0, 1fr); }   /* round X: one field above the other */
 .offer { margin: 0; }
 .offer__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s5) var(--s4); }
 .fld { position: relative; min-width: 0; }
@@ -766,7 +835,7 @@ html.js .fld__i--plain.is-enhanced { display: none; }
 
 @media (max-width: 1279px) {
   .sell__copy { grid-column: content-start / 9; }
-  .sell__panel { width: min(100%, 460px); }      /* 1024-1279: a narrower pane keeps the tail-light's lens clear */
+  .sell__panel { width: min(100%, 420px); }      /* 1024-1279: a narrower pane keeps the tail-light's lens clear */
 }
 @media (max-width: 1023px) {
   .sell { display: block; min-height: 0; }
@@ -781,7 +850,6 @@ html.js .fld__i--plain.is-enhanced { display: none; }
   .sell__copy, .sell__panel { grid-column: content; grid-row: auto; }
   .sell__panel { padding: var(--s7); border-radius: var(--r); background: var(--surf); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: var(--surf-hi); }   /* phones and tablets: the simpler lit panel under the photo */
   .sell__panel .fld__i { background: var(--n-1); }
-  .sell__panel .offer__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 767px) {
   .sell__bg { aspect-ratio: 4 / 5; }
@@ -790,7 +858,6 @@ html.js .fld__i--plain.is-enhanced { display: none; }
   .sell__panel { padding: var(--s6) var(--s5); }
   .offer__act .btn { flex: 1 1 100%; }
 }
-@media (max-width: 479px) { .sell__panel .offer__grid { grid-template-columns: minmax(0, 1fr); } }
 
 /* ---------- 4 · the visual break (financing): a pinned video stage; About slides over it.
    Scroll budget: the stage pins for --hold (a still beat with the CTA in full view), then one stage-height while the
@@ -938,17 +1005,20 @@ html.js .fld__i--plain.is-enhanced { display: none; }
   font-size: clamp(34px, 5.6vw, 96px); font-weight: 650; line-height: 1.04; letter-spacing: -.035em; color: var(--ink-1);
 }
 .about__statement .w { display: inline; }
-.about__fact { margin-top: var(--s8); font-size: var(--fs-ui); line-height: 1.5; color: var(--ink-2); }
-.about__fact a { display: inline-block; padding: 11px 0; margin: -11px 0; color: var(--ink-1); text-underline-offset: 3px; }   /* 44px tall, inline in the sentence */
-.about__lnk { font-weight: 600; text-decoration: none; }
-.about__lnk:hover { text-decoration: underline; }
+/* round X: the action and the trust mark under the statement: the primary button, then BBB's own mark with the rating as
+   our text, on one row (wrapping under the button on narrow screens) */
+.about__fact { margin-top: 36px; display: flex; align-items: center; flex-wrap: wrap; gap: var(--s5) var(--s8); }
+.about__bbb { display: inline-flex; align-items: center; gap: var(--s4); min-height: 44px; font-size: var(--fs-small); font-weight: 500; color: rgb(var(--lite) / .9); text-decoration: none; }
+.about__bbb img { display: block; width: auto; height: 40px; border-radius: 3px; }
+.about__bbb:hover span { color: var(--ink-1); text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 767px) {
   .about__bg img { opacity: .5; }
   /* phones: the type covers the whole band, so one even veil instead of the side-lit scrim (fact line AA over the white Rivian, measured) */
   .about__scrim { background: linear-gradient(180deg, var(--n-1) 0%, rgb(var(--shade) / .62) 20%, rgb(var(--shade) / .72) 75%, var(--n-1) 100%); }
   .about__in { padding-block: var(--s12); }
   .about__statement { margin-top: var(--s4); }
-  .about__fact { margin-top: var(--s6); }
+  .about__fact { margin-top: var(--s7); }
+  .about__cta { flex: 1 1 100%; }      /* phones: the button full width, the BBB mark under it */
 }
 
 /* ---------- 8 · instagram (round L, Premier's structure): a head row, then a rail of tall 5:8 tiles that starts on
@@ -958,7 +1028,7 @@ html.js .fld__i--plain.is-enhanced { display: none; }
 .ig__h { font-size: clamp(28px, 2.6vw, 40px); font-weight: 700; letter-spacing: -.025em; line-height: 1.1; overflow-wrap: anywhere; }
 .ig__sub { margin-top: var(--s3); font-size: var(--fs-ui); color: var(--ink-2); }
 .ig__ctl { display: flex; align-items: center; gap: var(--s3); }
-.ig__follow { margin-right: var(--s4); }
+.ig__follow { margin-right: var(--s5); }   /* the link, then the two rail arrows as a pair */
 .ig__btn {
   display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; flex: none; padding: 0;
   border: 1px solid var(--edge-ctl); border-radius: var(--r); background: transparent; color: var(--ink-1); cursor: pointer;
@@ -968,9 +1038,6 @@ html.js .fld__i--plain.is-enhanced { display: none; }
 .ig__btn:hover { background: var(--fill-hover); }
 .ig__btn:disabled { opacity: .35; cursor: default; background: transparent; }
 .ig__btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.ig__i-play { fill: currentColor !important; stroke-width: 0 !important; }
-.ig__toggle .ig__i-play, .ig__toggle[data-paused] .ig__i-pause { display: none; }
-.ig__toggle[data-paused] .ig__i-play { display: block; }
 /* the rail: padded so the first tile sits on the content edge; the last tiles run off the right */
 .ig__rail {
   --tile: clamp(240px, 29vw, 440px);
@@ -1136,6 +1203,41 @@ html.js .fld__i--plain.is-enhanced { display: none; }
 .floor::before, .feat::before, .rev::before, .visit::before, .ftr::before {
   content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
   background: url(img/grain.png) 0 0 / 256px 256px repeat; opacity: .07; mix-blend-mode: overlay;
+}
+
+/* ---------- round X: one hover language for the cards. A card lifts a few pixels on a soft deeper shadow, its edge a touch
+   brighter; everything that changes on it shares one timing (in: a gentle ease-out over --m-dur-lift, out a little
+   quicker), so the card moves as one thing. While the pointer is in a group (reviews, body tiles) the others dim, and the
+   dim holds across the gaps (the trigger is the group, not the card). A hidden strip under a lifted card keeps it hovered,
+   so it never jitters off the pointer. Pointer devices only; reduced motion: no translate, instant states. */
+:root { --lift-in: var(--m-dur-lift, var(--m-dur-step)); --lift-out: var(--m-dur-lift-out, var(--m-dur-step)); --lift-ease: var(--m-ease-out); }
+.car, .rev__card, .shop__tile, .ig__tile {
+  transition: transform var(--lift-out) var(--lift-ease), box-shadow var(--lift-out) var(--lift-ease), border-color var(--lift-out) var(--lift-ease), opacity var(--lift-out) var(--lift-ease), color var(--lift-out) var(--lift-ease);
+}
+.car__cta, .car__arrow, .shop__car, .shop__tile > * { transition: color var(--lift-out) var(--lift-ease), transform var(--lift-out) var(--lift-ease), opacity var(--lift-out) var(--lift-ease); }
+@media (hover: hover) and (pointer: fine) {
+  .car:hover, .car:focus-within, .rev__card:hover, .rev__card:focus-within, .shop__tile:hover, .shop__tile:focus-visible, .ig__tile:hover, .ig__tile:focus-within {
+    transition-duration: var(--lift-in); will-change: transform;
+  }
+  .car:hover .car__cta, .car:hover .car__arrow, .shop__tile:hover > *, .shop__tile:hover .shop__car { transition-duration: var(--lift-in); }
+  /* the floor's cards: 5px */
+  .car:hover, .car:focus-within { transform: translate3d(0, -5px, 0); box-shadow: 0 22px 44px -22px rgb(0 0 0 / .75), var(--surf-hi); border-color: var(--edge-hover); }
+  /* reviews, body-type tiles, Instagram: smaller */
+  .rev__card:hover, .rev__card:focus-within { transform: translate3d(0, -4px, 0); box-shadow: 0 18px 36px -20px rgb(0 0 0 / .7), var(--surf-hi); border-color: var(--edge-hover); }
+  .shop__tile:hover, .shop__tile:focus-visible { transform: translate3d(0, -4px, 0); box-shadow: 0 16px 32px -20px rgb(0 0 0 / .7); }
+  .ig__tile:hover, .ig__tile:focus-within { transform: translate3d(0, -3px, 0); }
+  /* the strip that keeps a lifted card under the pointer */
+  .car:hover::after, .rev__card:hover::after, .shop__tile:hover::after, .ig__tile:hover::after { content: ''; position: absolute; left: 0; right: 0; bottom: -8px; height: 8px; }
+  /* reviews: the others dim to .6 while the pointer (or focus) is in the rail; the dim holds across the gaps */
+  .rev__cards:hover .rev__card:not(:hover), .rev__cards:has(:focus-visible) .rev__card:not(:focus-within) { opacity: .6; }
+  /* body-type tiles: three levels. Resting (car .75, label in the secondary ink); a sibling hovered: content .5 and a
+     fainter hairline; the active tile: full ink, bright hairline, lifted */
+  .shop__bodies:hover .shop__tile:not(:hover) > *, .shop__bodies:has(:focus-visible) .shop__tile:not(:focus-visible) > * { opacity: .5; }
+  .shop__bodies:hover .shop__tile:not(:hover), .shop__bodies:has(:focus-visible) .shop__tile:not(:focus-visible) { border-color: rgb(var(--lite) / .05); }
+  .shop__tile:hover, .shop__tile:focus-visible { border-color: rgb(var(--lite) / .42); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .car:hover, .car:focus-within, .rev__card:hover, .rev__card:focus-within, .shop__tile:hover, .shop__tile:focus-visible, .ig__tile:hover, .ig__tile:focus-within { transform: none; }
 }
 
 /* ---------- reduced motion: every transition becomes instant; nothing else changes */

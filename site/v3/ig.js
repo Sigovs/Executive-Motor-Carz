@@ -3,7 +3,8 @@
    - A reel plays only while at least half of it is on screen; off screen it pauses.
    - Reduced motion, or autoplay blocked by the browser: nothing plays by itself. Then (and only then) .ig.no-auto shows a
      light play glyph on each paused reel; the tiles carry no other control.
-   - One control in the head pauses or plays all reels (WCAG 2.2.2); a reel the visitor paused stays paused.
+   - No pause control in the head (art director, round X; PROVENANCE open item): reels play only while in view and never
+     under reduced motion.
    - The rail scrolls by wheel (shift), touch, drag (mouse), arrow keys when focused, and the prev / next buttons.
    - Phones (coarse pointer, narrow): only the reel nearest the centre plays, to keep frames smooth.
    Scripts off: each tile is its poster image and a link to the post; the buttons stay hidden. */
@@ -12,13 +13,12 @@
   if (!sec) return;
   const rail = sec.querySelector('.ig__rail');
   const tiles = [...sec.querySelectorAll('.ig__tile--v')];
-  const toggle = sec.querySelector('.ig__toggle');
   const prev = sec.querySelector('.ig__prev');
   const next = sec.querySelector('.ig__next');
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   const phone = matchMedia('(max-width: 767px) and (pointer: coarse)');
   let loaded = false;
-  let allPaused = still.matches;            // the head control's state
+  const allPaused = false;                  // round X: no pause control (art director); reduced motion stops autoplay instead
   const vis = new Map();                    // tile -> visible ratio
 
   const reels = tiles.map((t) => ({ t, v: t.querySelector('.ig__v'), b: t.querySelector('.ig__play'), user: null }));
@@ -41,10 +41,6 @@
   const label = (r) => { r.t.classList.toggle('is-playing', !r.v.paused); };
   const noAuto = (on) => sec.classList.toggle('no-auto', on);
   noAuto(still.matches);
-  const setHead = () => {
-    toggle.toggleAttribute('data-paused', allPaused);
-    toggle.querySelector('.sr').textContent = allPaused ? 'Play the reels' : 'Pause the reels';
-  };
 
   // which reels may play now: on screen, not paused by the visitor, not globally paused, and on phones only the centred one
   const sync = () => {
@@ -87,7 +83,7 @@
   rail.addEventListener('scroll', () => { cancelAnimationFrame(rt); rt = requestAnimationFrame(sync); }, { passive: true });
   rail.addEventListener('m:revealed', sync);
 
-  // controls: the play glyph (shown only in the no-autoplay state) starts that reel; the head toggle stops or starts all
+  // controls: the play glyph (shown only in the no-autoplay state) starts that reel
   reels.forEach((r) => {
     r.b.hidden = false;
     r.b.addEventListener('click', () => {
@@ -98,14 +94,6 @@
     r.v.addEventListener('pause', () => label(r));
     r.v.addEventListener('play', () => label(r));
   });
-  toggle.hidden = false;
-  toggle.addEventListener('click', () => {
-    allPaused = !allPaused;
-    reels.forEach((r) => { r.user = null; });
-    setHead();
-    sync();
-  });
-  setHead();
 
   // the rail: one tile per step
   const step = () => {
@@ -152,5 +140,5 @@
   rail.addEventListener('click', (e) => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
   rail.addEventListener('dragstart', (e) => e.preventDefault());
 
-  still.addEventListener('change', () => { noAuto(still.matches); if (still.matches) { allPaused = true; setHead(); sync(); } });
+  still.addEventListener('change', () => { noAuto(still.matches); sync(); });
 })();

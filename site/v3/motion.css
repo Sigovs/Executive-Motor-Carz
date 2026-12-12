@@ -287,14 +287,24 @@ html.m-hero-go .hero .ctas > :nth-child(2) { animation: m-rise-in var(--m-dur-he
   }
 }
 
-/* ---------- the About band: the photo moves a little slower than the page (wide screens; scroll-driven CSS only).
-   Scaled 1.12 around the red sign, travel ±3% of the band: the edges never show and the sign is never cropped. */
+/* ---------- the About band: a clear parallax. The picture layer (photo and its red bloom, .about__bg) moves slower than
+   the page across the band's whole transit, pin included, so the room keeps drifting behind the statement while the
+   words ink in: 15% of the layer's height in all (7.5% each way; phones 7%), on the band's own view timeline, linear,
+   reversible. It is scaled just enough (1.16; phones 1.08) around its centre that no edge ever shows at either end;
+   the sign sits near the top third and stays inside the frame throughout. The scrim is a separate fixed layer, so the
+   shade under the text never moves. Transform only, one layer. Reduced motion or no scroll timelines: a still photo. */
+:root { --m-par: 7.5%; --m-par-s: 1.16; }
+@media (max-width: 767px) { :root { --m-par: 3.5%; --m-par-s: 1.08; } }
 @supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) and (min-width: 768px) {
-    html.js .about__bg img { transform-origin: 60% 30%; animation: m-about-par linear both; animation-timeline: view(); animation-range: cover 0% cover 100%; }
+  @media (prefers-reduced-motion: no-preference) {
+    .about { view-timeline: --m-about block; }
+    .about__bg { animation: m-about-par linear both; animation-timeline: --m-about; animation-range: cover 0% cover 100%; }
   }
 }
-@keyframes m-about-par { from { transform: translate3d(0, -3%, 0) scale(1.12); } to { transform: translate3d(0, 3%, 0) scale(1.12); } }
+@keyframes m-about-par {
+  from { transform: translate3d(0, calc(-1 * var(--m-par)), 0) scale(var(--m-par-s)); }
+  to   { transform: translate3d(0, var(--m-par), 0) scale(var(--m-par-s)); }
+}
 
 /* ---------- About: the statement scrub (class set by motion.js). The section becomes one screen tall plus the hold;
    picture, scrim and copy share one grid cell and stick for the hold, so nothing is rescaled or cropped. */
@@ -305,7 +315,6 @@ html.m-hero-go .hero .ctas > :nth-child(2) { animation: m-rise-in var(--m-dur-he
   grid-area: 1 / 1; position: sticky; inset: 0 auto auto; height: 100svh; width: 100%;
 }
 .about.m-scrub > .about__in { display: grid; align-content: center; margin-block: 0; padding-block: var(--hdr) var(--s9); }
-.about.m-scrub .about__bg img { animation: none; transform: none; }
 .about.m-scrub .about__statement .w {
   display: inline-block;                        /* so each word can lift; breaks stay at the spaces, as in the static text */
   animation: m-word linear both; animation-timeline: --m-about; animation-range: contain var(--a, 0%) contain var(--b, 100%);
@@ -314,7 +323,7 @@ html.m-hero-go .hero .ctas > :nth-child(2) { animation: m-rise-in var(--m-dur-he
 /* unlit words stay at .45 (3:1+ over the brighter photo, measured by the designer); each word also lifts a fraction of
    an em as it lights, so the reveal reads as words arriving, not only a change of grey */
 @keyframes m-word { from { opacity: .45; translate: 0 .14em; } to { opacity: 1; translate: none; } }
-@keyframes m-fact { from { opacity: 0; transform: translate3d(0, var(--m-rise), 0); } to { opacity: 1; transform: none; } }
+@keyframes m-fact { from { opacity: 0; transform: translate3d(0, var(--m-rise), 0); visibility: hidden; } 1% { visibility: visible; } to { opacity: 1; transform: none; visibility: visible; } }   /* not clickable or focusable before it appears */
 
 /* ---------- the filter (view transition): leavers go first, the rest move, newcomers arrive last */
 ::view-transition-group(*) { animation-duration: var(--m-dur-move); animation-timing-function: var(--m-ease-move); animation-delay: 100ms; }
@@ -376,6 +385,7 @@ html.m-on.m-noscrub .vb.is-covering .vb__copy {
   .map__pin.m-p { transform: translate(-50%, -100%) !important; }
   .m-h .ln__i { transform: none !important; }
   html .vb__copy { animation: none !important; opacity: 1 !important; transform: none !important; }
-  html .hero__media, html .hero__copy, html .hero__media img, html .hdr__in, html .about__bg img { animation: none !important; transform: none !important; opacity: 1 !important; }
+  html .hero__media, html .hero__copy, html .hdr__in { animation: none !important; transform: none !important; opacity: 1 !important; }
+  html .hero__media img, html .about__bg, html .about__bg img { animation: none !important; transform: none !important; }   /* the photos keep their own opacity */
   .about__statement .w, .about__fact { animation: none !important; opacity: 1 !important; transform: none !important; translate: none !important; }
 }

@@ -1,60 +1,120 @@
 {
-  "business": "Executive Motor Carz",
-  "source": "Google Maps (Google Business Profile), logged-out view",
-  "source_url": "https://www.google.com/maps/place/Executive+Motor+Carz/@42.2676841,-87.9031003,17z/data=!4m8!3m7!1s0x880f936782f4f357:0x5bfc4921f824f3e!8m2!3d42.2676841!4d-87.9031003!9m1!1b1!16s%2Fg%2F1tcyy062?hl=en",
-  "place_id_cid_hex": "0x880f936782f4f357:0x5bfc4921f824f3e",
-  "aggregate": {
-    "rating": 5.0,
-    "count": 370,
-    "as_shown": "5.0 · 370 reviews"
+ "business": "Executive Motor Carz",
+ "source": "Google Maps (Google Business Profile), logged-out view",
+ "source_url": "https://www.google.com/maps/place/Executive+Motor+Carz/@42.2676841,-87.9031003,17z/data=!4m8!3m7!1s0x880f936782f4f357:0x5bfc4921f824f3e!8m2!3d42.2676841!4d-87.9031003!9m1!1b1!16s%2Fg%2F1tcyy062?hl=en",
+ "place_id_cid_hex": "0x880f936782f4f357:0x5bfc4921f824f3e",
+ "aggregate": {
+  "rating": 5.0,
+  "count": 371,
+  "as_shown": "5.0 · 371 reviews (checked 2026-12-12)"
+ },
+ "fetched": "2026-12-12",
+ "note": "Texts are verbatim as displayed by Google (expanded with 'More'), not edited. Dates are Google's relative labels on 2026-12-11; 'approx_month' is derived from them. Logged-out Google shows only these 5 reviews (default 'Most relevant' order); all 5 are 5-star. 'display_name' is first name + last initial; 'Chris Drives Cars' is a handle and 'Chris' has no surname on Google. 2026-12-12: Google, logged out and sorted by newest, still shows only these 5 reviews (total now 371). Five more 5-star reviews were added from DealerRater's public dealer page (dealer 107050), verbatim, each with its DealerRater title, date and anchor URL; 'display_name' is the name DealerRater shows.",
+ "reviews": [
+  {
+   "display_name": "Kostiantyn M.",
+   "google_name": "Kostiantyn Molodanov",
+   "rating": 5,
+   "date_label": "3 months ago",
+   "approx_month": "~2026-09",
+   "text": "I bought a Porsche Cayenne for my wife, and she is extremely happy with the purchase! A big thank you to the whole team and the owner for their patience, help, and great attitude throughout the entire process. The service was very professional, and they took the time to answer all of our questions and make everything easy. We really appreciated their patience and support. Highly recommend!",
+   "review_id": "Ci9DQUlRQUNvZENodHljRjlvT2tkWVpIQXpiMWxoWVZCVmIyZG1aVWwxYVVGNmQxRRAB",
+   "source": "Google"
   },
-  "fetched": "2026-12-11",
-  "note": "Texts are verbatim as displayed by Google (expanded with 'More'), not edited. Dates are Google's relative labels on 2026-12-11; 'approx_month' is derived from them. Logged-out Google shows only these 5 reviews (default 'Most relevant' order); all 5 are 5-star. 'display_name' is first name + last initial; 'Chris Drives Cars' is a handle and 'Chris' has no surname on Google.",
-  "reviews": [
-    {
-      "display_name": "Kostiantyn M.",
-      "google_name": "Kostiantyn Molodanov",
-      "rating": 5,
-      "date_label": "3 months ago",
-      "approx_month": "~2026-09",
-      "text": "I bought a Porsche Cayenne for my wife, and she is extremely happy with the purchase! A big thank you to the whole team and the owner for their patience, help, and great attitude throughout the entire process. The service was very professional, and they took the time to answer all of our questions and make everything easy. We really appreciated their patience and support. Highly recommend!",
-      "review_id": "Ci9DQUlRQUNvZENodHljRjlvT2tkWVpIQXpiMWxoWVZCVmIyZG1aVWwxYVVGNmQxRRAB"
-    },
-    {
-      "display_name": "Martin D.",
-      "google_name": "Martin Demuynck",
-      "rating": 5,
-      "date_label": "2 months ago",
-      "approx_month": "~2026-10",
-      "text": "A fantastic car dealership; I am very happy with my new purchase.\nThey offer a selection of high-quality, meticulously maintained vehicles with full Carfax reports at fair prices.\nThe staff is friendly, professional, and attentive, always offering great advice and sharing their passion. They gave us time to think and did not push for a sale. It is truly the perfect place if you are looking for a quality pre-owned vehicle.",
-      "review_id": "Ci9DQUlRQUNvZENodHljRjlvT2xwSE1sVkZOMHhXTVRnMGVGZ3dOelkyU1hKRllXYxAB"
-    },
-    {
-      "display_name": "Marie T.",
-      "google_name": "Marie Tang",
-      "rating": 5,
-      "date_label": "6 months ago",
-      "approx_month": "~2026-06",
-      "text": "Excellent customer service! They are trustworthy, honest and so kind and personable. We were skeptical about going to a small mom and pop dealership, but it ended up being the best car buying experience we’ve ever had. Throughout the process, it never felt like we were being “sold” a car. It felt more like we were with a friend who knows everything about luxury cars, down to every last detail, helping us make the right decision for our family. We worked with Zayn and we were blown away by his knowledge and transparency. You can tell that it’s not just about selling cars for them. These are luxury car enthusiasts who are passionate about high end vehicles. They are meticulous about the cars and SUVs they bring into their dealership and will only sell vehicles that they are confident in. Overall, it was a really great experience.",
-      "review_id": "Ci9DQUlRQUNvZENodHljRjlvT21aaFVXMW5XbEpvYkc5S1VtWldibVpsUmxaclMyYxAB"
-    },
-    {
-      "display_name": "Chris Drives Cars",
-      "google_name": "Chris Drives Cars",
-      "rating": 5,
-      "date_label": "Edited 9 months ago",
-      "approx_month": "~2026-03 (edited)",
-      "text": "Bought a fantastic Porsche 911 Carrera 4 from these guys. Some of the most professional people I’ve dealt with, fantastic car, was better quality than I expected and I could not be happier. Arshad and Matt are down to earth gentleman that will treat you like a human being…not to mention a great facility with excellent customer service. Can’t say nun enough nice things, till next time.",
-      "review_id": "Ci9DQUlRQUNvZENodHljRjlvT21sUU5raEdhMjlqZG5rMUxXYzRhRGxYVWpWVWMyYxAB"
-    },
-    {
-      "display_name": "Chris",
-      "google_name": "Chris",
-      "rating": 5,
-      "date_label": "2 months ago",
-      "approx_month": "~2026-10",
-      "text": "I had a fantastic experience buying my dream car at EMC. Matt was patient, knowledgeable, and transparent. My paperwork was easy and stress free. I will always remember buying my dream car. I highly recommend this dealership!",
-      "review_id": "Ci9DQUlRQUNvZENodHljRjlvT2treFREaEpWR2h6VDFwaWVqTTVYMUZLWjFSbFQxRRAB"
-    }
-  ]
+  {
+   "display_name": "Martin D.",
+   "google_name": "Martin Demuynck",
+   "rating": 5,
+   "date_label": "2 months ago",
+   "approx_month": "~2026-10",
+   "text": "A fantastic car dealership; I am very happy with my new purchase.\nThey offer a selection of high-quality, meticulously maintained vehicles with full Carfax reports at fair prices.\nThe staff is friendly, professional, and attentive, always offering great advice and sharing their passion. They gave us time to think and did not push for a sale. It is truly the perfect place if you are looking for a quality pre-owned vehicle.",
+   "review_id": "Ci9DQUlRQUNvZENodHljRjlvT2xwSE1sVkZOMHhXTVRnMGVGZ3dOelkyU1hKRllXYxAB",
+   "source": "Google"
+  },
+  {
+   "display_name": "Marie T.",
+   "google_name": "Marie Tang",
+   "rating": 5,
+   "date_label": "6 months ago",
+   "approx_month": "~2026-06",
+   "text": "Excellent customer service! They are trustworthy, honest and so kind and personable. We were skeptical about going to a small mom and pop dealership, but it ended up being the best car buying experience we’ve ever had. Throughout the process, it never felt like we were being “sold” a car. It felt more like we were with a friend who knows everything about luxury cars, down to every last detail, helping us make the right decision for our family. We worked with Zayn and we were blown away by his knowledge and transparency. You can tell that it’s not just about selling cars for them. These are luxury car enthusiasts who are passionate about high end vehicles. They are meticulous about the cars and SUVs they bring into their dealership and will only sell vehicles that they are confident in. Overall, it was a really great experience.",
+   "review_id": "Ci9DQUlRQUNvZENodHljRjlvT21aaFVXMW5XbEpvYkc5S1VtWldibVpsUmxaclMyYxAB",
+   "source": "Google"
+  },
+  {
+   "display_name": "Chris Drives Cars",
+   "google_name": "Chris Drives Cars",
+   "rating": 5,
+   "date_label": "Edited 9 months ago",
+   "approx_month": "~2026-03 (edited)",
+   "text": "Bought a fantastic Porsche 911 Carrera 4 from these guys. Some of the most professional people I’ve dealt with, fantastic car, was better quality than I expected and I could not be happier. Arshad and Matt are down to earth gentleman that will treat you like a human being…not to mention a great facility with excellent customer service. Can’t say nun enough nice things, till next time.",
+   "review_id": "Ci9DQUlRQUNvZENodHljRjlvT21sUU5raEdhMjlqZG5rMUxXYzRhRGxYVWpWVWMyYxAB",
+   "source": "Google"
+  },
+  {
+   "display_name": "Chris",
+   "google_name": "Chris",
+   "rating": 5,
+   "date_label": "2 months ago",
+   "approx_month": "~2026-10",
+   "text": "I had a fantastic experience buying my dream car at EMC. Matt was patient, knowledgeable, and transparent. My paperwork was easy and stress free. I will always remember buying my dream car. I highly recommend this dealership!",
+   "review_id": "Ci9DQUlRQUNvZENodHljRjlvT2treFREaEpWR2h6VDFwaWVqTTVYMUZLWjFSbFQxRRAB",
+   "source": "Google"
+  },
+  {
+   "display_name": "Kay",
+   "rating": 5,
+   "title": "EMC is a hidden treasure.",
+   "text": "Small shop so you get very personal attention. They contacted me promptly and since I was out of state, they offered a Zoom call to look at the car in detail. I drove down, had a test drive, and bought the car, a 2014 Volvo XC70. They made the paperwork painless and showed me most of the features on the car. Like buying a car from your knowledgeable cousin. Very nice people. Impressed by their collection of fancy cars. They also have cars you can drive daily, and at fair prices. They pick only the best to sell -- my car feels like it's new.",
+   "date_label": "October 05, 2024",
+   "source": "DealerRater",
+   "review_id": "dealerrater-12684893",
+   "source_url": "https://www.dealerrater.com/dealer/Executive-Motor-Carz-dealer-reviews-107050/#r12684893",
+   "fetched": "2026-12-12"
+  },
+  {
+   "display_name": "j.weber",
+   "rating": 5,
+   "title": "I purchased my dream 992 GT3 Touring form Arsh.",
+   "text": "Not only did I get the car I always wanted but the whole experience was a lot of fun and a memorable experience for my wife and I. As a collector I have bought many exotics and classics and Arsh stood out above all the others.I really appreciate his hard work and communication. it is hard to find those qualities these days. Thanks again Arsh! I look forward to our next transaction as I will be a repeat client.",
+   "date_label": "September 07, 2023",
+   "source": "DealerRater",
+   "review_id": "dealerrater-11194442",
+   "source_url": "https://www.dealerrater.com/dealer/Executive-Motor-Carz-dealer-reviews-107050/#r11194442",
+   "fetched": "2026-12-12"
+  },
+  {
+   "display_name": "irrigatorsllc",
+   "rating": 5,
+   "title": "Executive Motor Carz is a gem.",
+   "text": "What a fantastic place to do business with. I bought a rare decked out 2021 Evora Gt from these guys. Extremely low miles, and 20k less than the local competitors here in Florida, with more options as well. Arsh held the car for me until money was in place. The car was highly sought after. He had many other offers and cash buyers in the meantime. The car was exactly as described. I bought this car sight unseen. Arsh sent me videos of the car and was thorough in his description of the car. After the finances came through he handled the shipping. He said it would be $1200 to mid Florida in an enclosed trailer. He then found a shipping rate of only $1000. The shipper was extremely careful and professional with the delivery. Arsh is a car enthusiast, putting dream cars in the hands of people without breaking the bank for large profit margins!\nThanks Arsh!",
+   "date_label": "May 07, 2023",
+   "source": "DealerRater",
+   "review_id": "dealerrater-10723648",
+   "source_url": "https://www.dealerrater.com/dealer/Executive-Motor-Carz-dealer-reviews-107050/#r10723648",
+   "fetched": "2026-12-12"
+  },
+  {
+   "display_name": "E Bublitz",
+   "rating": 5,
+   "title": "Great Experience at Executive Motor Carz!!",
+   "text": "I spent significant time shopping online for a low mileage, used Maserati and found what appeared to be a very good deal at Executive Motor Carz. I made the drive down from WI to view and drive the car and found the vehicle to be even better than expected. Arsh was fantastic throughout the process, very responsive, informative, and not pushy, making the purchase a great experience. I will not hesitate to recommend Executive Motor Carz to any of my family or friends!",
+   "date_label": "September 26, 2019",
+   "source": "DealerRater",
+   "review_id": "dealerrater-6249699",
+   "source_url": "https://www.dealerrater.com/dealer/Executive-Motor-Carz-dealer-reviews-107050/#r6249699",
+   "fetched": "2026-12-12"
+  },
+  {
+   "display_name": "JJF",
+   "rating": 5,
+   "title": "Simple & Easy to work with",
+   "text": "I recently purchased a used BMW 550i from Executive Motor Carz in Lake Forest, IL. In my 35 years of car shopping/buying/selling (roughly 20 cars), I have never gotten the quality of service, clarity and responsiveness I received from EMC. I let them know I was looking and shared some ideas about what I had in mind (car & price). They explained what they had and provided all the info I needed. The car was exactly as explained, no surprises, and no games. We agreed it was the right car for me and they gave me a great price. In fact, they offered to help me find a set of snow tires and rims for the Chicago weather. They did not have to do this and they went above and beyond. \n\nI would recommend any serious car buyer to check with them. They know their cars, they know the business and are straight forward when answering questions. I intend to work with them - why change when you're dealing with the best?",
+   "date_label": "May 07, 2019",
+   "source": "DealerRater",
+   "review_id": "dealerrater-5783792",
+   "source_url": "https://www.dealerrater.com/dealer/Executive-Motor-Carz-dealer-reviews-107050/#r5783792",
+   "fetched": "2026-12-12"
+  }
+ ]
 }
