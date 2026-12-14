@@ -1,0 +1,1197 @@
+/* EMC homepage v3 — "Walk EMC's floor before you book the showing."
+   One family (Archivo, wdth pinned at 100). One dark ground family throughout (round J), red for actions only. */
+
+/* ---------- tokens */
+:root {
+  /* round N · colour and light (research/report-v3/critic/colour/AUDIT.md §5). Warm, red-leaning neutrals: the tilt comes
+     from the brand red (hue ~350) at very low chroma, so the blacks belong to the neon and never read brown. */
+  --n-0: #0a0909;                /* deepest: visit, footer */
+  --n-1: #110f0f;                /* page ground */
+  --n-2: #181515;                /* raised band (featured, reviews), card body */
+  --n-3: #211d1d;                /* card top-light stop, open listbox */
+  --n-4: #2c2727;                /* card top-light on a raised band */
+  --ink-1: #f4f1ee;              /* headings and body (replaces #fff) */
+  --ink-2: #bdb6b1;              /* secondary text */
+  --ink-3: #938c87;              /* placeholders */
+  --line-1: rgba(255, 240, 236, .07);    /* decorative rules */
+  --line-2: rgba(255, 240, 236, .12);    /* card and plate edges */
+  --line-field: rgba(255, 240, 236, .38);  /* form-field boundary: 3:1 or more against the panel (measured) */
+  /* round R: the client's own red, from their live site's CSS (#c00, its most used value; #f50000 bright, #990000 dark) */
+  --red: #cc0000;                /* actions only; white type 5.9:1 */
+  --red-hi: #dd0000;             /* hover fill: white type still 5.2:1 (their #f50000 would drop it to 4.0) */
+  --red-2: #990000;              /* pressed, busy */
+  --on-red: #fff;                /* type on the red buttons: 5.1:1 (ink-1 would sit at 4.52) */
+  --red-ink: #ff5c5c;            /* small red text on dark (eyebrows, "Sale pending", errors): the same hue, lightened, 6.3:1 on n-1 */
+  --red-glow: 204 0 0;           /* red light on our own grounds (spill, seams, horizon, under buttons): rgb(var(--red-glow) / a) */
+  --sign-glow: 214 20 56;        /* light laid over a photo of the sign: matched to the sign's photographed hue (about 349deg) */
+  --shade: 10 9 9;               /* scrims and veils: rgb(var(--shade) / a) */
+  --lite: 255 244 236;           /* white light: pools, highlights, hovers */
+  /* the collapsed alphas: one control edge, one hover fill, one hover edge, two veils */
+  --edge-ctl: rgb(var(--lite) / .6);       /* outline buttons, icon buttons, field hover */
+  --fill-hover: rgb(var(--lite) / .1);
+  --edge-hover: rgb(var(--lite) / .34);
+  --veil: rgb(var(--shade) / .82);         /* chips over photos */
+  --veil-2: rgb(var(--shade) / .55);       /* controls over video */
+  /* surfaces lit from above: the top catches the room's light, the body falls to the panel tone */
+  --surf: linear-gradient(180deg, var(--n-3) 0%, var(--n-2) 38%, var(--n-2) 100%);
+  --surf-raised: linear-gradient(180deg, var(--n-4) 0%, var(--n-3) 38%, var(--n-3) 100%);   /* cards on a raised band */
+  --surf-hi: inset 0 1px 0 rgb(var(--lite) / .08);
+  /* legacy names, kept for motion.css */
+  --black: var(--n-1);
+  --white: var(--ink-1);
+  --ink: var(--n-0);             /* dark text on a light chip */
+
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 20px; --s6: 24px; --s7: 32px; --s8: 40px;
+  --s9: 48px; --s10: 56px; --s11: 64px; --s12: 80px; --s13: 96px; --s14: 120px;
+
+  --pad: clamp(20px, 5.5vw, 120px);
+  --maxw: 1600px;
+  --gut: 32px;
+  --sec: clamp(72px, 7.5vw, 128px);
+  --hdr: 80px;
+
+  --ff: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
+  --fs-h1: clamp(44px, 6.4vw, 112px);
+  --fs-h2: clamp(34px, 4.2vw, 68px);
+  --fs-num: clamp(96px, 11.2vw, 160px);
+  --fs-lead: clamp(18px, 1.4vw, 20px);
+  --fs-body: clamp(16px, 1.18vw, 17px);
+  --fs-ui: 16px;
+  --fs-meta: 15px;
+  --fs-small: 14px;
+
+  --r: 4px;
+  --t-fast: 160ms;
+  --t-hdr: 200ms;
+  --ease: cubic-bezier(.2, .7, .2, 1);
+}
+@media (max-width: 1023px) { :root { --gut: 24px; } }
+/* from 1800: the content column is 1840px (four cards across stay 400-440px) */
+@media (min-width: 1800px) { :root { --maxw: 1840px; --pad: 72px; } }
+/* wide screens (2200 and up): the display headings grow a step; everything else keeps its size and the 1600px column */
+@media (min-width: 2200px) {
+  :root { --fs-h1: 124px; --fs-h2: 76px; }      /* display headings only; cards, body text and the content width stay */
+  .hero .hero__copy { max-width: 1080px; }   /* outranks the base rule that comes later in the file */
+}
+@media (max-width: 767px)  { :root { --gut: 16px; --hdr: 64px; } }
+
+/* ---------- base */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-top: var(--hdr); }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+body {
+  margin: 0; background: var(--n-1); color: var(--ink-1);
+  font-family: var(--ff); font-size: var(--fs-body); line-height: 1.55; font-stretch: 100%;
+  font-variation-settings: 'wdth' 100;
+  -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
+}
+img { display: block; max-width: 100%; height: auto; }
+a { color: inherit; }
+h1, h2, h3, p, ul, ol, dl, dd, figure, blockquote { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+button, input { font: inherit; color: inherit; }
+.sr { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.skip { position: absolute; left: var(--s4); top: -100px; z-index: 100; background: var(--ink-1); color: var(--n-0); padding: var(--s3) var(--s4); border-radius: var(--r); font-weight: 600; text-decoration: none; }
+.skip:focus { top: var(--s4); }
+:focus-visible { outline: 2px solid var(--ink-1); outline-offset: 3px; }
+.n { font-variant-numeric: tabular-nums; }
+
+/* ---------- layout: one 12-column grid, content capped at 1600px and centred from 1920 up */
+.wrap { width: 100%; max-width: calc(var(--maxw) + 2 * var(--pad)); margin-inline: auto; padding-inline: var(--pad); }
+.g {
+  display: grid;
+  column-gap: var(--gut);
+  grid-template-columns:
+    [full-start] minmax(calc(var(--pad) - var(--gut)), 1fr)
+    [content-start] repeat(12, minmax(0, calc((var(--maxw) - 11 * var(--gut)) / 12)))
+    [content-end] minmax(calc(var(--pad) - var(--gut)), 1fr) [full-end];
+}
+.g > * { grid-column: content; }
+
+/* ---------- type */
+.h1 {
+  font-size: var(--fs-h1); font-weight: 800; line-height: .96; letter-spacing: -.035em;
+  text-wrap: balance;
+}
+.h2 { font-size: var(--fs-h2); font-weight: 700; line-height: 1.02; letter-spacing: -.03em; }
+br.bm { display: none; }
+@media (max-width: 559px) { br.bm { display: inline; } br.bd { display: none; } }
+
+/* ---------- buttons and links */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--s2);
+  min-height: 52px; padding: 0 28px; border-radius: var(--r);
+  font-size: var(--fs-ui); font-weight: 600; line-height: 1.2; letter-spacing: 0; text-decoration: none; white-space: nowrap;
+  border: 1px solid transparent; cursor: pointer;
+  transition: background-color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease);
+}
+.btn--red { background: var(--red); color: var(--on-red); }
+.btn--red:hover { background: var(--red-hi); }
+.btn--red:active { background: var(--red-2); }
+/* the sign's light under a primary action: a coloured shadow, by exception (the brand's light, AUDIT.md 5.4) */
+.btn--red:not(.search__go) { box-shadow: 0 8px 24px -12px rgb(var(--red-glow) / .5); }
+.btn--red:not(.search__go):hover,
+.btn--red:not(.search__go):focus-visible { box-shadow: 0 12px 32px -10px rgb(var(--red-glow) / .62), inset 0 1px 0 rgb(255 255 255 / .2); }
+.btn--line { border-color: var(--edge-ctl); color: var(--ink-1); background: transparent; }
+.btn--line:hover { background: var(--ink-1); color: var(--n-0); border-color: var(--ink-1); }
+.btn--sm { min-height: 44px; padding: 0 var(--s5); font-size: var(--fs-meta); }
+.lnk {
+  display: inline-flex; align-items: center; gap: .35em; min-height: 44px;
+  font-size: var(--fs-ui); font-weight: 600; text-decoration: none; color: var(--n-0);
+  background: linear-gradient(currentColor, currentColor) 0 calc(50% + .8em) / 0 1px no-repeat;
+  transition: background-size var(--t-fast) var(--ease);
+}
+.lnk:hover { background-size: 100% 1px; }
+.lnk--d { color: var(--ink-1); }
+
+/* ---------- header: transparent over the hero on a top scrim; solid black once the hero's bottom edge passes */
+.hdr { position: fixed; inset: 0 0 auto; z-index: 50; height: var(--hdr); color: var(--ink-1); }
+.hdr::before {
+  content: ''; position: absolute; inset: 0 0 auto; height: 200px; pointer-events: none;
+  background: linear-gradient(rgb(var(--shade) / .55), rgb(var(--shade) / 0));
+  transition: opacity var(--t-hdr) linear;
+  opacity: 0;              /* the hero carries its own top shade beneath the type; a scrim above it greyed the headline */
+}
+.hdr::after { content: ''; position: absolute; inset: 0; background: var(--n-1); opacity: 0; transition: opacity var(--t-hdr) linear; z-index: -1; }
+.hdr[data-s="solid"]::after { opacity: 1; }
+html:not(.js) .hdr { position: absolute; }      /* no script, no state switch: the header stays with the hero */
+.hdr[data-s="solid"]::before { opacity: 0; }
+.hdr__in { position: relative; height: 100%; display: flex; align-items: center; gap: var(--s6); }
+.brand { display: block; flex: none; padding: var(--s2) 0; }
+.brand img { width: 166px; height: auto; }
+/* the marks the client asked for, as one quiet pair: "5.0 Google" in text, a hairline, then BBB's own Accredited Business
+   mark (cropped at native size from BBB's seal, no rating block, no baked-in date) with the rating set as our text. One
+   link per mark. A reserved slot waits for a "Top Rated" mark once the official artwork exists. They drop before the nav. */
+.trust { display: flex; align-items: center; gap: var(--s4); font-size: var(--fs-small); font-weight: 500; color: var(--ink-2); white-space: nowrap; }
+.trust a { color: var(--ink-2); text-decoration: none; display: inline-flex; align-items: center; gap: var(--s3); min-height: 44px; }
+.trust a:hover { color: var(--ink-1); }
+.trust__sep { width: 1px; height: 20px; background: var(--line-2); }
+.trust__mark { display: block; width: auto; height: 40px; border-radius: 3px; }
+/* round Z: the Google unit pairs with the BBB unit: Google's own four-colour G on a light plate as tall as the BBB mark,
+   then the rating as our text */
+.trust__plate { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; flex: none; border-radius: 3px; background: #fff; }
+.trust__plate img { display: block; width: 24px; height: 24px; }
+@media (max-width: 1599px) { .hdr .trust__count { display: none; } }   /* the review count drops before the marks do */
+img.rev__g { display: inline-block; width: 18px; height: 18px; vertical-align: -3px; margin: 0 2px; }   /* img only: div.rev__g is the reviews grid */     /* 40px: the "ACCREDITED BUSINESS" lettering reads at 1:1 */
+.trust__award { display: block; width: 96px; height: 40px; }      /* the slot's footprint, used only once it holds the mark */
+.trust__award[hidden] { display: none; }
+.trust--sheet { flex-direction: column; align-items: flex-start; gap: var(--s2); }   /* the menu stacks the pair: no hairline */
+.trust--sheet .trust__sep { display: none; }
+.nav { display: flex; gap: var(--s1); margin-left: auto; }
+.nav a {
+  font-size: 15px; font-weight: 500; text-decoration: none; padding: 0 var(--s3); min-height: 44px;
+  display: inline-flex; align-items: center; border-radius: var(--r); color: rgb(var(--lite) / .9);
+}
+.nav a:hover { color: var(--ink-1); background: var(--fill-hover); }
+.nav a[aria-current="page"] { color: var(--ink-1); }
+.hdr__tel { flex: none; }
+.btn--line.btn--sm { border-color: var(--edge-ctl); }
+.hdr__icon {
+  display: none; width: 44px; height: 44px; align-items: center; justify-content: center; flex: none;
+  border: 1px solid var(--edge-ctl); border-radius: var(--r); background: transparent; cursor: pointer; color: var(--ink-1);
+}
+.hdr__icon svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.hdr__icon:hover { background: var(--fill-hover); }
+/* where the marks would crowd the nav or the logo (measured gap under 80px), the marks drop first: 1180-1339 with the nav,
+   768-899 beside the logo (the phone menu still carries them); with the Google unit the first range is 1180-1365 */
+@media (min-width: 1180px) and (max-width: 1365px), (min-width: 768px) and (max-width: 899px) { .hdr .trust { display: none; } }
+@media (min-width: 768px) and (max-width: 899px) { .hdr__tel { margin-left: auto; } }
+@media (max-width: 1179px) {
+  .nav { display: none; }
+  .hdr .trust { margin-left: auto; }
+  .burger { display: inline-flex; }
+}
+@media (max-width: 767px) {
+  .brand img { width: 146px; }
+  .hdr .trust, .hdr__tel { display: none; }
+  .hdr__call { display: inline-flex; margin-left: auto; }
+  .hdr__in { gap: var(--s3); }
+}
+
+/* mobile sheet: full screen, never wider than the viewport */
+.sheet { position: fixed; inset: 0; z-index: 60; background: var(--n-1); display: flex; flex-direction: column; overflow-y: auto; overscroll-behavior: contain; }
+.sheet[hidden] { display: none; }
+.sheet__top { display: flex; align-items: center; justify-content: space-between; min-height: var(--hdr); }
+.sheet__close { display: inline-flex; }
+.sheet__nav { display: flex; flex-direction: column; padding-top: var(--s7); padding-bottom: var(--s7); }
+.sheet__nav a {
+  font-size: 34px; font-weight: 700; letter-spacing: -.02em; line-height: 1.1; text-decoration: none;
+  padding: var(--s3) 0; border-bottom: 1px solid var(--line-2);
+}
+.sheet__foot { margin-top: auto; padding-bottom: var(--s9); display: grid; gap: var(--s4); justify-items: start; }
+.trust--sheet { white-space: normal; }
+
+/* ---------- 1 · hero */
+/* desktop and landscape: their room, full-bleed. An archive photo of the showroom graded as a scene (prep_images.py,
+   floor_grade): ceiling and left side fall into near-black, the wall sign stays the brightest red. Anchored right so the
+   sign is whole (its last letter sits about 0.5% from the photo's own edge). The copy lives in the dark upper half,
+   above the row of cars, so no glyph lands on the yellow car in the middle of the room. */
+.hero { position: relative; min-height: max(640px, 100svh); display: grid; isolation: isolate; background: var(--n-1); overflow: clip; }
+.hero__media, .hero__media img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.hero__media img { object-fit: cover; object-position: 100% 42%; }
+.hero__scrim {
+  position: absolute; inset: 0; pointer-events: none;
+  background:
+    radial-gradient(75% 95% at 10% 46%, rgb(var(--shade) / .62), rgb(var(--shade) / .32) 45%, transparent 75%),   /* glyph p5 7-12 (measured), not 13-19 */
+    linear-gradient(180deg, rgb(var(--shade) / .45), transparent 18%);
+}
+/* the neon sign emits light: a red bloom on the photo at the sign, screen-blended, under the scrim, clear of the cars */
+.hero__media::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen;
+  background: radial-gradient(ellipse var(--bloom-w, 34%) var(--bloom-h, 24%) at var(--bloom-x, 90%) var(--bloom-y, 17%), rgb(var(--sign-glow) / .2), transparent 70%);
+}
+/* portrait: the sign sits top-left over the S 580 (measured: x 6-70%, y 10-19% of the photo at 390; x 8-48% at 768) */
+@media (orientation: portrait) and (max-width: 1100px) { .hero__media { --bloom-x: 38%; --bloom-y: 14%; --bloom-w: 50%; --bloom-h: 12%; } }
+.hero__in { position: relative; display: grid; align-items: center; padding-top: var(--hdr); padding-bottom: 3svh; }   /* round V: the copy block on the vertical centre of the hero below the header (a 3% upward optical bias) */
+.hero__copy { max-width: 760px; }
+.hero__lead { margin-top: var(--s5); max-width: 24em; font-size: var(--fs-lead); line-height: 1.45; color: var(--ink-1); }
+.ctas { display: flex; flex-wrap: wrap; gap: var(--s3); margin-top: var(--s7); }
+/* landscape below 1280: the room is cropped from the left, which brings the yellow car toward the type; a narrower,
+   smaller block keeps clear of it */
+@media (max-width: 1279px) and (orientation: landscape) {
+  .hero .h1 { font-size: clamp(44px, 5.4vw, 64px); }
+  .hero__copy { max-width: 420px; }
+  .hero__lead { max-width: 20em; }
+  .ctas { flex-direction: column; align-items: stretch; max-width: 216px; }
+  .ctas .btn { padding: 0 var(--s5); }
+}
+/* landscape tablets 1024-1279: a seven-column block, buttons side by side and the type links on one line, all of it set
+   in the dark band above the row of cars (the yellow car's roof starts at about 52% of the height) */
+@media (min-width: 1024px) and (max-width: 1279px) and (orientation: landscape) {
+  .hero .h1 { font-size: clamp(44px, 4.7vw, 60px); }
+  .hero__copy { max-width: 680px; }
+  .hero__lead { max-width: none; margin-top: var(--s4); }
+  .hero .ctas { margin-top: var(--s5); }      /* the buttons stay stacked (column, from the rule above): side by side, the second sat on the yellow car once the copy was centred */
+}
+
+/* portrait (phones and tablets): the listed S 580 under the sign. The photo runs most of the screen and fades into the
+   type, so the screen reads as one picture rather than a photo above a black band. */
+@media (orientation: portrait) and (max-width: 1100px) {
+  .hero__media { inset: 0 0 auto 0; height: 80%; }
+  .hero__media img { position: absolute; inset: 0; object-position: 58% 30%; }
+  /* the scrim stops at .86 under the copy, so the room survives behind the type; the photo itself dissolves into the ground */
+  .hero__scrim { background: linear-gradient(180deg, rgb(var(--shade) / .35) 0%, rgb(var(--shade) / 0) 14%, rgb(var(--shade) / 0) 24%, rgb(var(--shade) / .6) 40%, rgb(var(--shade) / .8) 58%, rgb(var(--shade) / .86) 72%, var(--n-1) 96%); }
+  .hero__media { -webkit-mask-image: linear-gradient(180deg, #000 62%, transparent 100%); mask-image: linear-gradient(180deg, #000 62%, transparent 100%); }
+  .hero__in { align-items: end; padding-bottom: var(--s9); }
+}
+@media (orientation: portrait) and (max-width: 767px) {
+  .hero__media img { object-position: 36% 30%; }      /* the whole sign, the windscreen and the front wheel */
+}
+@media (max-width: 559px) {
+  .hero__lead { margin-top: var(--s4); }
+  .ctas { margin-top: var(--s6); }
+  .ctas .btn { flex: 1 1 auto; }
+}
+
+/* ---------- 2 · the floor: dark, large, one grade on every photo (prep_images.py listing_grade) */
+/* round W: the floor is an opaque sheet that rises over the pinned hero (as Reviews covers the video break), so it paints
+   its own ground and sits above the hero. The sign's light is inside the sheet: three soft blobs on the sign's side,
+   around the heading and the search bar, each reaching zero well below the sheet's top edge (no tint starts at the edge;
+   the edge itself is the ground and a 1px hairline). One light per section; the grain lies over it. */
+.floor {
+  position: relative; z-index: 2; isolation: isolate; color: var(--ink-1); padding: var(--s13) 0 var(--sec);
+  border-top: 1px solid var(--line-2);
+  background:
+    radial-gradient(ellipse 26% 190px at 82% 260px, rgb(var(--sign-glow) / .1), transparent 100%),
+    radial-gradient(ellipse 18% 140px at 68% 330px, rgb(var(--sign-glow) / .06), transparent 100%),
+    radial-gradient(ellipse 13% 110px at 91% 200px, rgb(var(--lite) / .03), transparent 100%),
+    radial-gradient(60% 30% at 50% 26%, rgb(var(--lite) / .045), transparent 70%),
+    var(--n-1);
+}
+@media (max-width: 767px) {
+  .floor { background: radial-gradient(ellipse 50% 150px at 78% 230px, rgb(var(--sign-glow) / .07), transparent 100%), radial-gradient(60% 30% at 50% 26%, rgb(var(--lite) / .045), transparent 70%), var(--n-1); }
+}
+.floor__head { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--s4) var(--s7); flex-wrap: wrap; }
+
+/* the search bar: five custom listboxes and the dealer-search button on one dark panel */
+.search { position: relative; z-index: 5; margin-top: var(--s7); }
+.search[hidden] { display: none; }
+.search__row {
+  display: inline-flex; flex-wrap: wrap; justify-content: flex-start; gap: var(--s4); align-items: flex-end; max-width: 100%;   /* round X: one left-aligned group, the box hugs it */
+  position: relative; padding: var(--s5) var(--s6) var(--s6); background: var(--surf); border: 1px solid var(--line-2); border-radius: var(--r); box-shadow: var(--surf-hi);
+}
+.search .fld__i { background: var(--n-1); }
+.search .lb__list { min-width: 280px; }
+.search__go { min-width: 180px; height: 52px; }
+.search__row .search__fld { flex: 0 0 clamp(150px, 11vw, 230px); }
+.search__chip { display: inline-flex; align-items: center; gap: var(--s2); min-height: 44px; padding: 0 var(--s4); border: 1px solid var(--edge-hover); border-radius: 999px; background: none; color: var(--ink-1); font-size: var(--fs-small); font-weight: 600; cursor: pointer; }
+.search__chip[hidden] { display: none; }
+.search__chip:hover { border-color: var(--edge-ctl); background: var(--fill-hover); }
+.search__meta { display: flex; align-items: center; flex-wrap: wrap; gap: 0 var(--s5); min-height: 44px; margin-top: var(--s2); font-size: var(--fs-meta); color: var(--ink-2); }
+.search__meta:has(#searchStatus:empty) { min-height: 0; margin: 0; }
+.search__clear { min-height: 44px; padding: 0 var(--s2); background: none; border: 0; cursor: pointer; font-weight: 600; color: var(--ink-1); text-decoration: underline; text-underline-offset: 3px; }
+.search__clear[hidden] { display: none; }
+/* v4 · the bar spans the card row (client review): four dropdowns share the width, the keyword field a little more */
+@media (min-width: 1280px) {
+  .search__row { display: grid; width: 100%; grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(0, 1.35fr) auto; }
+  .search__row .search__fld { flex: none; }
+}
+/* v4 · the keyword field: set off from the dropdowns by a hairline, a step lighter, with a warm red-tinted edge */
+.search__kw { padding-left: var(--s5); border-left: 1px solid var(--line-2); }
+.search__row .search__kw { flex-basis: clamp(200px, 15vw, 280px); }
+.search__kwBox { position: relative; display: block; }
+.search__kwIc { position: absolute; left: 14px; top: 50%; width: 18px; height: 18px; transform: translateY(-50%); fill: none; stroke: var(--ink-2); stroke-width: 1.8; stroke-linecap: round; pointer-events: none; }
+.search .search__kwI { width: 100%; padding-left: 42px; background: var(--n-3); border-color: rgb(255 92 92 / .38); }
+.search .search__kwI:hover { border-color: rgb(255 92 92 / .7); }
+.search .search__kwI:focus { border-color: var(--ink-1); }
+.search__kwI::-webkit-search-cancel-button { filter: grayscale(1) invert(1) brightness(.85); cursor: pointer; }
+/* options: a name, a muted make prefix (models), a count; hidden and no-match options handled for the search bar */
+.lb__list [role="option"][hidden] { display: none; }
+.lb__list [role="option"][aria-disabled="true"] { color: rgb(var(--lite) / .38); cursor: default; }
+.lb__list [role="option"][aria-disabled="true"] .lb__n, .lb__list [role="option"][aria-disabled="true"] .lb__pre { color: inherit; }
+.lb__t { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lb__pre { flex: none; color: var(--ink-2); }
+.lb__n { flex: none; min-width: 2ch; text-align: right; font-size: var(--fs-small); color: var(--ink-2); }
+.lb__list.is-up { top: auto; bottom: calc(100% + var(--s1)); }
+@media (max-width: 1279px) {
+  .search__row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); width: 100%; }   /* 1024-1279: the four dropdowns, then keyword + button */
+  .search__row .search__fld { flex: none; }
+  .search__go { align-self: end; }
+  .search__kw { grid-column: 1 / 4; padding: var(--s4) 0 0; border-left: 0; border-top: 1px solid var(--line-2); }
+  .search__kw + .search__go { width: 100%; min-width: 0; }
+}
+@media (max-width: 1023px) { .search__row { grid-template-columns: repeat(2, minmax(0, 1fr)); } .search__go { grid-column: 1 / -1; width: 100%; } .search__kw { grid-column: 1 / -1; } }
+@media (max-width: 767px) {
+  .search__row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s4) var(--s3); padding: var(--s4) var(--s4) var(--s5); }
+  .search .lb__list { min-width: 240px; }
+  .search__fld:nth-child(even) .lb__list { left: auto; right: 0; }   /* the right column opens toward the left */
+  .search__go { min-width: 0; padding: 0 var(--s4); }
+}
+
+.cars { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s7) var(--gut); margin-top: var(--s6); }
+.cars[hidden] { display: none; }
+/* a car card: a dark panel a step above the ground, hairline edge (Premier's contained card, in EMC's own tokens) */
+.car {
+  position: relative; min-width: 0; container-type: inline-size; display: flex; flex-direction: column;
+  background: var(--n-2); border: 1px solid var(--line-2); border-radius: var(--r);
+  transition: border-color var(--m-dur-1, 160ms) var(--m-ease-ui, ease);
+}
+.car:hover { border-color: var(--edge-hover); }
+.car:active { border-color: var(--ink-1); }                     /* touch: the tap is acknowledged on the card */
+.car[data-n="0"] { display: none; }
+/* v4 · one row of inventory (client, Dec 2026): three across, four from 1800; below 1024 the same three cars become a
+   swipe rail (one card and a peek on phones, two and a peek on tablets) so the row stays one row. The photo track inside
+   each card already contains its own overscroll, so swiping a photo never drags the rail. */
+@media (min-width: 1800px) { .cars { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 1799px) { .car[data-n="4"] { display: none; } }
+.car[data-n="5"], .car[data-n="6"], .car[data-n="7"], .car[data-n="8"] { display: none; }
+@media (max-width: 1023px) {
+  .cars {
+    display: flex; gap: var(--gut); margin-inline: calc(-1 * var(--pad)); padding: 0 var(--pad) var(--s2);
+    overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: var(--pad);
+    scrollbar-width: none;
+  }
+  .cars::-webkit-scrollbar { display: none; }
+  .cars[hidden] { display: none; }
+  .car { flex: 0 0 calc((100% - var(--gut)) / 2.15); scroll-snap-align: start; }
+}
+@media (max-width: 767px) {
+  .cars { margin-top: var(--s5); }
+  .car { flex-basis: 84%; }
+}
+.floor__foot--row { margin-top: var(--s7); }
+.floor__empty:not([hidden]) ~ .floor__foot--row { display: none; }   /* the empty state carries its own links */
+
+/* the walk-around: one photo at a time (motion.js owns the slideshow and the arrows) */
+.walk { position: relative; z-index: 2; flex: none; aspect-ratio: 4 / 3; border-radius: var(--r) var(--r) 0 0; overflow: hidden; background: var(--n-3); }
+.walk__track {
+  display: flex; height: 100%; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory;
+  scrollbar-width: none; overscroll-behavior-x: contain; scroll-behavior: auto;
+}
+.walk__track::-webkit-scrollbar { display: none; }
+.walk__f { flex: 0 0 100%; height: 100%; scroll-snap-align: start; scroll-snap-stop: always; }
+.walk__f img { width: 100%; height: 100%; object-fit: cover; }
+html:not(.js) .walk__f + .walk__f { display: none; }
+html:not(.js) .walk__seg { display: none; }
+.walk::after {
+  content: ''; position: absolute; inset: auto 0 0; height: var(--s11); pointer-events: none;
+  background: linear-gradient(rgb(var(--shade) / 0), rgb(var(--shade) / .42));
+  opacity: 0; transition: opacity var(--t-fast) var(--ease);
+}
+.walk__seg {
+  position: absolute; z-index: 1; left: var(--s4); right: var(--s4); bottom: var(--s4); display: flex; gap: var(--s1);
+  pointer-events: none; opacity: 0; transition: opacity var(--t-fast) var(--ease);
+}
+.walk__seg li { flex: 1; height: 2px; border-radius: 1px; background: rgb(var(--lite) / .42); }
+.walk__seg li[aria-current="true"] { background: var(--ink-1); }
+.car:hover .walk__seg, .car:focus-within .walk__seg, .car:hover .walk::after, .car:focus-within .walk::after { opacity: 1; }
+@media (hover: none) { .walk__seg, .walk::after { opacity: 1; } }
+html:not(.js) .walk::after { display: none; }
+.walk__f img { transition: transform var(--m-dur-3, 560ms) var(--m-ease-out, ease-out); }
+.car:hover .walk__f img { transform: scale(1.03); }
+.car__badge {
+  position: absolute; z-index: 2; top: var(--s4); left: var(--s4); padding: 6px var(--s3); border-radius: var(--r);
+  background: rgb(var(--shade) / .82); color: var(--ink-1); font-size: var(--fs-small); font-weight: 600; line-height: 1.2;
+  pointer-events: none;
+}
+.car__badge--pending { background: rgb(var(--shade) / .92); color: var(--red-ink); }   /* .92: red-ink holds 5.2:1 even over a white wall */
+.car--pending .car__price { color: var(--ink-2); }
+
+/* the body: as approved before round J, on the dark panel: name, trim, a two-column spec grid, the foot with the price */
+.car__body { position: relative; flex: 1; display: flex; flex-direction: column; padding: var(--s5) var(--s6) var(--s6); background: var(--surf); border-radius: 0 0 var(--r) var(--r); }
+.car__name { font-size: clamp(20px, 1.53vw, 22px); font-weight: 600; line-height: 1.2; letter-spacing: -.01em; }
+.car__link { text-decoration: none; }
+.car__link::after { content: ''; position: absolute; inset: 0; z-index: 1; }
+.car__link:focus-visible { outline: none; }
+.car:focus-within { outline: 2px solid var(--ink-1); outline-offset: 12px; }
+.car__trim { margin-top: var(--s1); font-size: var(--fs-ui); font-weight: 500; color: var(--ink-2); }
+.car__specs {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s3) var(--s4);
+  margin: var(--s5) 0 var(--s6); font-size: var(--fs-meta); line-height: 1.3; color: var(--ink-1);
+}
+.car__specs li { display: flex; align-items: center; gap: var(--s2); min-width: 0; }
+.car__specs .ico { width: 18px; height: 18px; flex: none; fill: none; stroke: var(--ink-2); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+/* v4 · the plain CARFAX mark on every card (client: no "clean" claim, the data can't be pulled in). The official
+   dealer badge from partnerstatic.carfax.com, cropped to its wordmark row: the "Show me the" line is dark ink and
+   would vanish on this ground. Not a link: per-car reports aren't available to the page. One fixed place on every
+   card: pinned to the foot, just above its rule, left edge, so it never moves with the length of the specs list. */
+.car__cfx { margin-top: auto; margin-bottom: var(--s4); }
+.car__cfx img { display: block; width: auto; height: 18px; }
+.car__cfx + .car__foot { margin-top: 0; }
+.car__foot {
+  margin-top: auto; padding-top: var(--s4); border-top: 1px solid var(--line-2);
+  display: flex; align-items: center; justify-content: space-between; gap: var(--s4); flex-wrap: wrap;
+}
+.car__price { font-size: clamp(24px, 1.95vw, 28px); font-weight: 700; line-height: 1.15; letter-spacing: -.01em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.car__cta { display: inline-flex; align-items: center; gap: var(--s2); min-height: 44px; font-size: var(--fs-meta); font-weight: 600; color: var(--ink-2); transition: color var(--m-dur-1, 160ms) var(--m-ease-ui, ease); }
+.car__arrow { display: inline-block; transition: transform var(--m-dur-1, 160ms) var(--m-ease-ui, ease); }
+.car:hover .car__cta, .car:focus-within .car__cta { color: var(--ink-1); }
+/* round X: the card's action. At rest a quiet link; on hover / focus of the card (pointer devices) it becomes the red
+   primary: the button's box is reserved at rest (same padding and height), so nothing moves. Touch: stays quiet. */
+.car__cta { min-height: 44px; padding: 0 var(--s4); border-radius: var(--r); background-color: transparent; }   /* the padded box is the button's, at rest too */
+@media (hover: hover) and (pointer: fine) {
+  .car:hover .car__cta, .car:focus-within .car__cta { background-color: var(--red); color: var(--on-red); box-shadow: 0 8px 24px -12px rgb(var(--red-glow) / .5); }
+  .car__cta { transition: background-color var(--lift-out) var(--lift-ease), color var(--lift-out) var(--lift-ease), box-shadow var(--lift-out) var(--lift-ease); }
+  .car:hover .car__cta, .car:focus-within .car__cta { transition-duration: var(--lift-in); }
+}
+/* narrow cards (1024 three across): the action takes its own line under the price, the same in every card */
+@container (max-width: 300px) { .car__foot { flex-direction: column; align-items: flex-start; gap: var(--s2); } }
+.car:hover .car__arrow, .car:focus-within .car__arrow { transform: translateX(4px); }
+@container (max-width: 340px) {
+  .car__body { padding: var(--s4) var(--s5) var(--s5); }
+  .car__specs { grid-template-columns: minmax(0, 1fr); }
+}
+.floor__foot { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s4) var(--s7); margin-top: var(--s8); }
+.floor__foot .lnk { color: var(--ink-1); }
+
+/* nothing matches: a designed state, never a blank grid */
+.floor__empty { margin-top: var(--s6); padding: var(--s9) var(--s8); background: var(--surf); box-shadow: var(--surf-hi); border: 1px solid var(--line-2); border-radius: var(--r); }
+.floor__empty[hidden] { display: none; }
+.floor__emptyH { font-size: clamp(24px, 2.2vw, 34px); font-weight: 700; line-height: 1.15; letter-spacing: -.02em; }
+.floor__empty p + p { margin-top: var(--s3); max-width: 36em; color: var(--ink-2); }
+.floor__emptyA { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3) var(--s6); margin-top: var(--s7); }
+.floor__emptyA .lnk { color: var(--ink-1); }
+.floor__emptyA .search__clear { min-height: 52px; padding: 0 28px; text-decoration: none; border: 1px solid var(--edge-ctl); }
+.floor__emptyA .search__clear:hover { background: var(--ink-1); color: var(--n-0); }
+@media (max-width: 767px) { .floor__empty { padding: var(--s7) var(--s5); } .floor__emptyA .btn { flex: 1 1 100%; } }
+
+/* view transition for the filter: cards move to their new places; reduced motion = instant */
+::view-transition-group(*) { animation-duration: 240ms; animation-timing-function: var(--ease); }
+::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+@media (prefers-reduced-motion: reduce) { ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } }
+
+/* ---------- 3 · featured car (round S: titled and compact). A heading, then one tidy module: the photo (true 4:3, never
+   cropped) and its strip on the left, the card on the right, exactly as tall as each other. The photo's width is set by
+   the height the module may take (66% of the viewport, capped at 660px), so heading and module fit one screen at every
+   desktop size and the module never stretches across a wide column. */
+.feat {
+  --feat-h: clamp(610px, 70svh, 700px);   /* 610: the card with its two stacked buttons fits without growing the strip */ --thumb-h: clamp(76px, 4.8vw, 92px); --card-w: clamp(440px, 27vw, 520px);   /* round V: one size up, between the first and the compact versions */
+  --feat-w: calc((var(--feat-h) - var(--thumb-h) - var(--s2)) * 4 / 3);
+  position: relative; isolation: isolate; overflow-x: clip; padding: var(--s11) 0 var(--s13); border-top: 1px solid var(--line-1);   /* the module's light may reach the screen edge, never past it */
+  background:
+    linear-gradient(180deg, var(--n-2), var(--n-1));   /* the light is the module's own pool (.feat__mod::before) */
+}
+/* the one centred section title: white caps, centred on the module's axis, a step below the display headings */
+.feat .feat__h { margin-bottom: 36px; text-align: center; font-size: clamp(30px, 2.2vw, 40px); font-weight: 700; line-height: 1.1; letter-spacing: .03em; text-transform: uppercase; color: var(--ink-1); }   /* a title again: white, centred, caps, below the display headings */
+/* round U: the module keeps its natural width (photo + card) and is centred in the content column; the heading sits on
+   the module's own left edge, so heading and module read as one block */
+.feat__mod { position: relative; grid-column: content; width: min(100%, calc(var(--feat-w) + var(--gut) + var(--card-w))); margin-inline: auto; }
+/* light pooling under the module: four soft blobs of different size, offset and strength (the sign's crimson and one warm
+   neutral lobe), wider than tall, reaching further out on the photo side and below. Every blob reaches zero inside the
+   layer's box, and the box stays inside the section, so no edge can show. Static; the section's grain lies over it. */
+.feat__mod::before {
+  content: ''; position: absolute; z-index: -1; pointer-events: none;
+  top: 8%; bottom: -64px; left: -11%; right: -7%;
+  background:
+    radial-gradient(ellipse 34% 40% at 36% 58%, rgb(var(--sign-glow) / .12), transparent 100%),
+    radial-gradient(ellipse 30% 30% at 62% 68%, rgb(var(--sign-glow) / .08), transparent 100%),
+    radial-gradient(ellipse 22% 30% at 24% 44%, rgb(var(--lite) / .05), transparent 100%),
+    radial-gradient(ellipse 22% 24% at 74% 40%, rgb(var(--sign-glow) / .05), transparent 100%);
+  filter: blur(24px);
+}
+.feat__box { display: grid; grid-template-columns: minmax(0, var(--feat-w)) minmax(0, var(--card-w)); gap: var(--gut); align-items: stretch; }
+.feat__media { min-width: 0; display: flex; flex-direction: column; }   /* if a card's content is taller than the photo block, the strip grows */
+.feat__info {
+  min-width: 0; display: flex; flex-direction: column; justify-content: center;
+  position: relative; padding: clamp(44px, 2.9vw, 56px); background: var(--surf-raised); border: 1px solid var(--line-2); border-radius: var(--r); box-shadow: var(--surf-hi);
+}
+.feat__stage { position: relative; aspect-ratio: 4 / 3; overflow: hidden; border-radius: var(--r); background: var(--n-2); }
+.feat__f {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+  opacity: 0; transition: opacity var(--m-dur-fade, 700ms) var(--m-ease-fade, ease);
+}
+.feat__f.is-on { opacity: 1; }
+.feat__f.is-under { z-index: 1; }
+.feat__f.is-top { z-index: 2; }
+/* round W: previous / next on the photo, the floor cards' quiet control at the photo's size: a dark disc with a light
+   chevron (white on the disc stays 7:1+ over a white wall), centred on each side 20px in, 52px hit area. Visible at rest
+   at reduced strength, full on hover / focus; always full on touch. Scripts off: hidden (spread.js shows them). */
+.feat__nav {
+  position: absolute; z-index: 3; top: 50%; width: 52px; height: 52px; margin-top: -26px; padding: 0;
+  display: inline-flex; align-items: center; justify-content: center; border: 0; background: none; color: var(--ink-1); cursor: pointer;
+  opacity: .72; transition: opacity var(--t-fast) var(--ease);
+}
+.feat__nav[hidden] { display: none; }
+.feat__nav::before {
+  content: ''; position: absolute; left: 4px; top: 4px; width: 44px; height: 44px; border-radius: 50%;
+  background: rgb(var(--shade) / .7); transition: background-color var(--t-fast) var(--ease);
+}
+.feat__nav--prev { left: 16px; }
+.feat__nav--next { right: 16px; }
+.feat__nav svg { position: relative; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.feat__stage:hover .feat__nav, .feat__nav:focus-visible { opacity: 1; }
+.feat__nav:hover::before { background: rgb(var(--shade) / .88); }
+.feat__nav:focus-visible { outline: none; }
+.feat__nav:focus-visible::before { outline: 2px solid var(--ink-1); outline-offset: 2px; }
+@media (hover: none) { .feat__nav { opacity: 1; } }
+.feat__stage { touch-action: pan-y; }        /* a horizontal swipe steps the photos (spread.js); vertical scrolling is the browser's */
+.feat__thumbs { flex: 1 1 auto; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-template-rows: minmax(var(--thumb-h), 1fr); gap: var(--s2); margin-top: var(--s2); }
+.feat__thumbs li { display: flex; }
+html:not(.js) .feat__thumbs { display: none; }
+.feat__t {
+  position: relative; display: block; width: 100%; height: auto; min-height: var(--thumb-h); padding: 0; overflow: hidden; cursor: pointer;
+  border: 0; border-radius: var(--r); background: var(--n-2);
+}
+.feat__t img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .5; transition: opacity var(--t-fast) var(--ease); }
+.feat__t:hover img { opacity: .85; }
+.feat__t[aria-pressed="true"] img { opacity: 1; }
+.feat__t::after { content: ''; position: absolute; inset: 0; border-radius: var(--r); box-shadow: inset 0 0 0 2px transparent; transition: box-shadow var(--t-fast) var(--ease); }
+.feat__t[aria-pressed="true"]::after { box-shadow: inset 0 0 0 2px var(--ink-1); }
+.feat__name, .feat__price { font-size: clamp(32px, 2.3vw, 44px); line-height: 1.08; letter-spacing: -.025em; }
+.feat__name { font-weight: 700; }
+.feat__name--long { font-size: clamp(26px, 1.75vw, 34px); }   /* long names: a step smaller, at most three lines */
+.feat__price { margin-top: var(--s2); font-weight: 400; font-variant-numeric: tabular-nums; }
+.feat__vin { margin-top: var(--s1); display: flex; flex-wrap: wrap-reverse; gap: 0 .5em; font-size: var(--fs-small); color: var(--ink-2); font-variant-numeric: tabular-nums; letter-spacing: .02em; }   /* VIN · mileage; if they cannot share a line, mileage sits above */
+.feat__vin span + span::before { content: '\00b7'; margin-right: .5em; }
+/* the specs (round V): one ruled list, label left, value right, built only from the fields the listing has. A long value
+   wraps under itself, right-aligned, and the row grows; if label and value cannot share a line the value drops to its
+   own line for that row only. Rule for height: the card's content is centred vertically, so any spare height (a car with
+   fewer fields) adds equally above and below; if a car's content is taller than the photo block, the card sets the
+   height and the photo's thumbnail strip grows to match. Nothing is ever clipped. */
+.feat__specs { flex: none; display: flex; flex-direction: column; margin: var(--s6) 0 var(--s5); border-top: 1px solid var(--line-2); }
+.feat__specs div { flex: none; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 2px var(--s4); min-height: clamp(46px, 2.7vw, 52px); padding-block: 8px; border-bottom: 1px solid var(--line-2); }
+.feat__specs dt { flex: 0 0 auto; font-size: clamp(14px, .8vw, 15px); color: var(--ink-2); font-weight: 500; line-height: 1.3; }
+.feat__specs dd { flex: 1 1 0; min-width: 45%; text-align: right; font-size: clamp(15px, .85vw, 16px); font-weight: 500; color: var(--ink-1); line-height: 1.3; overflow-wrap: anywhere; }
+.feat__cond { display: flex; align-items: center; gap: var(--s2); margin-bottom: var(--s4); font-size: var(--fs-small); font-weight: 500; color: var(--ink-2); }
+.feat__cond svg { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.feat__ctas { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s3); margin-top: 0; }   /* round X: two buttons to the card's width; stacked (primary on top) unless both labels fit in halves */
+.feat__ctas .btn { width: 100%; padding-inline: 20px; }
+.feat__info { container-type: inline-size; }
+@container (min-width: 470px) { .feat__ctas { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.feat__in { display: contents; }
+/* 1024-1279: one column, the photo and the card the same width, the card's head and specs side by side */
+@media (max-width: 1279px) {
+  .feat__mod { width: min(100%, 760px); }
+  .feat__box { grid-template-columns: minmax(0, 1fr); }
+  .feat__info { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); column-gap: var(--s7); align-items: start; padding: 40px; }
+  .feat__name, .feat__price, .feat__vin, .feat__cond, .feat__ctas { grid-column: 1; }
+  .feat__cond { margin: var(--s5) 0 0; }
+  .feat__ctas { margin-top: var(--s6); }
+  .feat__info .feat__ctas { grid-template-columns: minmax(0, 1fr); }   /* the stacked card's left column is too narrow for halves */
+  .feat__specs { grid-column: 2; grid-row: 1 / span 5; margin: 0; }
+}
+@media (max-width: 767px) {
+  .feat { padding: var(--s10) 0; border-top: 0; }
+  .feat .feat__h { margin-bottom: var(--s6); font-size: 26px; }
+  .feat__mod::before { left: -4%; right: -4%; bottom: -40px; }
+  .feat__mod { grid-column: full; width: auto; }
+  .feat__h { margin-inline: var(--pad); }
+  .feat__box { grid-template-columns: minmax(0, 1fr); row-gap: var(--s5); }
+  .feat__stage { border-radius: 0; }
+  .feat__thumbs { padding-inline: var(--pad); }
+  .feat__t { height: auto; aspect-ratio: 1; }               /* six across at 390 stay at least 44px tall */
+  .feat__info { display: flex; margin-inline: var(--pad); padding: 24px; }
+  .feat__specs { margin: var(--s5) 0; }
+}
+
+/* ---------- 4 · sell your car: an illustrative image (generated: a red 911's light bar in the rain), edge to edge; the
+   form docked right on a pane of frosted glass. Phones: the picture on top, the copy and the form below. */
+.sell { position: relative; isolation: isolate; display: grid; align-items: center; min-height: max(680px, 88svh); background: var(--n-1); overflow: clip; }
+.sell__bg, .sell__bg img { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* the band is wider than 4:3, so the photo fills it by width and only y can move; below 1600 the photo is drawn wider than
+   the band (anchored left, its own black left side falls off) so the lens and light bar move right, clear of the pane */
+@media (min-width: 1024px) and (max-width: 1199px) { .sell__bg img { width: 118%; max-width: none; right: auto; } }
+/* round Z: with the form and the text side by side on the left, the photo is drawn wider (anchored left, its own black
+   left side falls away) so the lens and the light bar sit right of the text column */
+/* round Z2: with the unit centred (text left, glass right), the photo is drawn 126% wide from its left edge so the lens sits
+   at the pane's left edge and the light bar runs behind the glass and out past it to the right; the bar at the pane's
+   middle height (y 35%) */
+@media (min-width: 1200px) { .sell__bg img { right: auto; max-width: none; width: 126%; object-position: 0% 35%; } }
+.sell__bg img { object-fit: cover; object-position: 0% 22%; }   /* the band is ~2:1, so only y moves: the light bar sits at the pane's middle (1366-2560, measured), the black upper left under the heading */
+.sell__scrim {
+  position: absolute; inset: 0; pointer-events: none;
+  background:
+    radial-gradient(48% 62% at 14% 26%, rgb(var(--shade) / .62), rgb(var(--shade) / .3) 55%, transparent 85%),   /* shaped around the heading */
+    linear-gradient(180deg, rgb(var(--shade) / .5), transparent 22%);                                             /* under the header */
+}
+.sell__g { position: relative; width: 100%; align-self: stretch; align-content: center; grid-template-rows: auto auto; row-gap: 28px; padding-block: calc(var(--hdr) + var(--s7)) var(--s9); }   /* round W: one left column (heading, lead, the pane under them), optically centred in the band; the right half is the image's */
+.sell__copy { grid-column: content-start / 7; grid-row: 1; }
+/* round Z: the process as a quiet vertical list under the lead: a numeral, then the title and one line; hairlines between
+   rows, no box. The list is as wide as the lead. */
+.sell__steps { margin-top: var(--s7); max-width: 26em; }
+.sell__steps li { display: grid; grid-template-columns: 44px minmax(0, 1fr); column-gap: var(--s3); padding: var(--s4) 0; border-top: 1px solid rgb(var(--lite) / .18); }
+.sell__steps li:last-child { border-bottom: 1px solid rgb(var(--lite) / .18); }
+.sell__n { grid-row: 1 / span 2; font-size: 32px; font-weight: 700; line-height: 1; letter-spacing: -.02em; color: rgb(var(--lite) / .55); }
+.sell__steps b { font-size: 17px; font-weight: 600; line-height: 1.3; color: var(--ink-1); }
+.sell__steps li > span:last-child { grid-column: 2; margin-top: 2px; font-size: 15px; line-height: 1.45; color: rgb(var(--lite) / .9); }
+.sell__lead { margin-top: var(--s5); max-width: 24em; font-size: var(--fs-lead); line-height: 1.45; color: var(--ink-1); }
+/* the form on a pane of frosted glass (round O; the reference piece for the edge-light language). Layers, back to front:
+   the blurred photo (backdrop-filter, the only blurred layer on the page) · a light warm tint and a faint diagonal sheen
+   (background) · fine grain (::after) · the content · a 1px edge, bright at the top-left and gone by the bottom-right
+   (::before, mask-composited) · a thin highlight along the top and a soft shade at the foot (inset shadows) · a wide,
+   soft drop shadow so the pane floats off the photo. Static: nothing on it moves. */
+/* round Z: from 1200 up the form and the text are one unit on the left of the band: the glass pane, then (64px to its
+   right) the heading, the lead and the steps; the unit is centred vertically and the right of the band is the image.
+   Below 1200: one left column (heading and lead, the pane, the steps). */
+/* the text column now sits over the car's red body: a soft shade shaped around it only (its centre moves with the column),
+   strong enough for the step lines, falling off before the tail-light */
+@media (min-width: 1200px) {
+  .sell { --tx: 32%; }
+  .sell__scrim { background:
+      radial-gradient(ellipse 300px 290px at var(--tx) 52%, rgb(var(--shade) / .62), rgb(var(--shade) / .34) 55%, transparent 100%),
+      radial-gradient(48% 62% at 14% 26%, rgb(var(--shade) / .62), rgb(var(--shade) / .3) 55%, transparent 85%),
+      linear-gradient(180deg, rgb(var(--shade) / .5), transparent 22%); }
+}
+@media (min-width: 1440px) { .sell { --tx: 35%; } }
+@media (min-width: 1920px) { .sell { --tx: 37%; } }
+@media (min-width: 2200px) { .sell { --tx: 40%; } }
+@media (min-width: 1200px) {
+  .sell__g { display: flex; align-items: center; justify-content: center; column-gap: 64px; padding-inline: max(var(--pad), calc((100% - var(--maxw)) / 2)); }   /* round Z2: the unit centred both ways */
+  .sell .sell__panel { order: 2; flex: 0 0 auto; width: clamp(400px, 26vw, 440px); align-self: center; }
+  .sell__copy { order: 1; flex: 0 1 clamp(340px, 26vw, 480px); min-width: 0; }   /* text left, the glass right over the light bar */
+  .sell__copy .h2 { font-size: clamp(40px, 3.1vw, 56px); }
+  .sell__lead { font-size: 18px; max-width: 26em; }
+  .sell__steps { max-width: 30rem; }
+}
+@media (max-width: 1199px) {
+  .sell__copy { display: contents; }
+  .sell__copy > * { grid-column: content; }
+  .sell__copy > .h2 { order: 1; } .sell__lead { order: 2; } .sell .sell__panel { order: 3; grid-row: auto; } .sell__steps { order: 4; margin-top: 0; max-width: 440px; }
+}
+@media (min-width: 768px) and (max-width: 1199px) {
+  .sell__copy > *, .sell .sell__panel { justify-self: center; width: min(100%, 520px); max-width: none; }   /* tablet: one centred column */
+}
+.sell__panel {
+  --pane-r: var(--m-frame-r, clamp(14px, 1.25vw, 20px));     /* the hero frame's corner: one radius for framed planes */
+  position: relative; isolation: isolate;
+  grid-column: content-start / content-end; grid-row: 2; justify-self: start; align-self: start; width: min(100%, 440px);
+  padding: var(--s7) var(--s7) var(--s7); border-radius: var(--pane-r);
+  background: rgb(40 30 29 / .95);                            /* no backdrop-filter: a solid warm dark tint */
+  box-shadow:
+    inset 0 1px 0 rgb(var(--lite) / .3),                      /* the top edge catches the light */
+    inset 0 -24px 32px -28px rgb(0 0 0 / .45),                /* the foot of the pane, in its own shade */
+    0 40px 90px -30px rgb(0 0 0 / .6), 0 2px 8px rgb(0 0 0 / .18);
+}
+@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  .sell__panel {
+    background:
+      linear-gradient(118deg, rgb(255 250 246 / .14) 0%, rgb(255 250 246 / .04) 30%, transparent 48%),   /* the sheen */
+      linear-gradient(180deg, rgb(var(--shade) / .1), rgb(var(--shade) / .24)),                          /* depth for the type */
+      rgb(255 242 236 / .1);                                                                               /* the glass */
+    -webkit-backdrop-filter: blur(36px) saturate(1.6) brightness(.88); backdrop-filter: blur(36px) saturate(1.6) brightness(.88);
+  }
+}
+.sell__panel::before {
+  content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; border-radius: inherit; padding: 1px;
+  background: linear-gradient(135deg, rgb(var(--lite) / .6) 0%, rgb(var(--lite) / .22) 26%, rgb(var(--lite) / .07) 62%, rgb(var(--lite) / .03) 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.sell__panel::after {
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit;
+  background: url(img/grain.png) 0 0 / 256px 256px repeat; opacity: .07; mix-blend-mode: overlay;
+}
+/* the fields are glass too: darker translucent insets with a light edge, so the pane stays one material */
+.sell__panel .fld__i { height: 48px; border-radius: 8px; background: rgb(0 0 0 / .34) padding-box; border-color: rgb(var(--lite) / .56); }   /* edge 3:1+ against fill and pane (measured) */
+.sell__panel .fld__i:hover { border-color: rgb(var(--lite) / .78); }
+/* states: focus brightens the edge and adds the page's red light around it (no layout shift); a filled field's fill lifts a
+   touch; disabled reads as such; invalid keeps the red-ink edge */
+.sell__panel .fld__i:focus, .sell__panel .fld__i:focus-visible { outline: none; border-color: rgb(var(--lite) / .95); box-shadow: 0 0 0 3px rgb(var(--red-glow) / .35), 0 0 18px rgb(var(--red-glow) / .25); }
+.sell__panel input.fld__i:not(:placeholder-shown), .sell__panel .lb__btn:has(.lb__v:not([data-empty])) { background-color: rgb(0 0 0 / .44); }
+.sell__panel .fld__i:disabled, .sell__panel .fld__i[aria-disabled="true"] { opacity: .5; cursor: not-allowed; }
+.sell__panel .fld__i[aria-invalid="true"]:focus { box-shadow: 0 0 0 3px rgb(var(--red-glow) / .45); }
+.sell__panel .fld__i::placeholder, .sell__panel .lb__v[data-empty] { color: rgb(var(--lite) / .7); }
+.sell__panel .fld__l { color: var(--ink-1); }
+.sell__panel .offer__grid { gap: var(--s5); }   /* label to field 6px, field to the next label 20px */
+.sell__panel .fld__l { margin-bottom: 6px; font-size: var(--fs-small); font-weight: 600; letter-spacing: .01em; }
+.sell__panel .offer__act { margin-top: var(--s6); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s3); }
+.sell__panel .offer__act .btn { width: 100%; padding-inline: 20px; }   /* primary on top, the call as the outline secondary */
+.offer__call { border-radius: 8px; }
+.sell__panel .offer__go { border-radius: 8px; }
+.sell__panel .lb__list { border-radius: 8px; }
+.sell__panel .offer__grid { grid-template-columns: minmax(0, 1fr); }   /* round X: one field above the other */
+.offer { margin: 0; }
+.offer__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s5) var(--s4); }
+.fld { position: relative; min-width: 0; }
+.fld__l { display: block; font-size: var(--fs-meta); font-weight: 500; color: var(--ink-2); margin-bottom: var(--s2); }
+.fld__i {
+  display: flex; align-items: center; width: 100%; height: 52px; padding: 0 var(--s4);
+  background: var(--n-2); border: 1px solid var(--line-field); border-radius: var(--r);
+  font-size: 16px; color: var(--ink-1);
+  transition: border-color var(--t-fast) var(--ease);
+}
+.fld__i::placeholder { color: var(--ink-3); }
+.fld__i:hover { border-color: var(--edge-ctl); }
+.fld__i[aria-invalid="true"] { border-color: var(--red-ink); box-shadow: 0 0 0 1px var(--red-ink); }
+.fld__i:focus { outline: 2px solid var(--ink-1); outline-offset: 2px; border-color: var(--ink-1); }
+.fld__i[aria-invalid="true"]:focus { border-color: var(--red-ink); }
+.fld__e { display: flex; align-items: center; gap: var(--s2); margin-top: var(--s2); font-size: var(--fs-small); font-weight: 500; color: var(--ink-1); }
+.fld__e::before { content: ''; flex: none; width: 3px; height: 14px; border-radius: 1px; background: var(--red-ink); }
+.fld__e[hidden] { display: none; }
+
+/* custom listbox (select-only combobox): no native option list anywhere */
+.lb { position: relative; }
+.lb[hidden] { display: none; }
+.lb__btn { justify-content: space-between; gap: var(--s3); cursor: pointer; user-select: none; }
+.lb__v { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lb__v[data-empty] { color: var(--ink-3); }
+.lb__chev { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transition: transform var(--t-fast) var(--ease); }
+.lb__btn[aria-expanded="true"] .lb__chev { transform: rotate(180deg); }
+.lb__list {
+  position: absolute; left: 0; right: 0; top: calc(100% + var(--s1)); z-index: 20;
+  max-height: 292px; overflow-y: auto; overscroll-behavior: contain; padding: var(--s2) 0;
+  background: var(--n-4); border: 1px solid var(--edge-hover); border-radius: var(--r);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, .5);
+  scrollbar-width: thin; scrollbar-color: rgb(var(--lite) / .25) transparent;
+}
+.lb__list[hidden] { display: none; }
+.lb__list [role="option"] {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--s3);
+  min-height: 44px; padding: var(--s3) var(--s4); font-size: 16px; line-height: 1.25; cursor: pointer; color: var(--ink-1);
+}
+.lb__list [role="option"].is-active { background: var(--fill-hover); color: var(--ink-1); }
+.lb__list [role="option"][aria-selected="true"] { font-weight: 600; color: var(--ink-1); }
+.lb__list [role="option"][aria-selected="true"]::after { content: ''; width: 10px; height: 6px; border: solid currentColor; border-width: 0 0 2px 2px; transform: translateY(-2px) rotate(-45deg); flex: none; }
+
+html.js .fld__i--plain.is-enhanced { display: none; }
+.offer__act { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s4) var(--s6); margin-top: var(--s7); }
+.offer__alt { font-size: var(--fs-meta); color: var(--ink-2); }
+.offer__alt a { color: var(--ink-1); text-underline-offset: 3px; }
+.offer__busy { display: none; }
+.offer[data-state="submitting"] .offer__idle { display: none; }
+.offer[data-state="submitting"] .offer__busy { display: inline; }
+.offer[data-state="submitting"] .offer__go { cursor: progress; background: var(--red-2); }
+.offer__msg { margin-top: var(--s6); padding: var(--s5) var(--s6); border-radius: var(--r); background: var(--n-2); border: 1px solid var(--line-2); font-size: var(--fs-ui); line-height: 1.5; color: rgb(var(--lite) / .9); }
+.offer__msg--fail { border-left: 3px solid var(--red-ink); }
+.offer__msg a { color: var(--ink-1); }
+.offer__msg[hidden] { display: none; }
+.offer__msg:focus { outline: none; }     /* receives focus only to be announced; it is not a control */
+.offer__msg--sent { margin-top: 0; display: grid; gap: var(--s4); justify-items: start; padding: var(--s7); }
+.offer__sentH { font-size: 28px; font-weight: 700; letter-spacing: -.02em; line-height: 1.1; color: var(--ink-1); }
+
+@media (max-width: 1279px) {
+  .sell__copy { grid-column: content-start / 9; }
+  .sell__panel { width: min(100%, 420px); }      /* 1024-1279: a narrower pane keeps the tail-light's lens clear */
+}
+@media (max-width: 1023px) {
+  .sell { display: block; min-height: 0; }
+  .sell__bg { position: relative; display: block; aspect-ratio: 16 / 9; max-height: 78svh; }   /* tablets: wide enough to drop the garage door above the dash */
+  .sell__bg img { position: absolute; object-position: 50% 32%; }
+  .sell__scrim { display: none; }
+  .sell__bg { overflow: hidden; }
+  /* the picture fades into the black the copy sits on: a mask on the photo itself (an overlay left a 1px seam) */
+  .sell__bg img { -webkit-mask-image: linear-gradient(180deg, #000 50%, rgba(0, 0, 0, .45) 68%, rgba(0, 0, 0, .1) 82%, transparent 94%); mask-image: linear-gradient(180deg, #000 50%, rgba(0, 0, 0, .45) 68%, rgba(0, 0, 0, .1) 82%, transparent 94%); }
+  .sell__bg::after { content: ''; position: absolute; inset: 0 0 auto; height: 30%; pointer-events: none; background: linear-gradient(180deg, rgb(var(--shade) / .6), rgb(var(--shade) / 0)); }
+  .sell__g { grid-template-rows: none; row-gap: var(--s8); margin-top: calc(-1 * var(--s14)); padding-block: 0 var(--s12); }
+  .sell__copy, .sell__panel { grid-column: content; grid-row: auto; }
+  .sell__panel { padding: var(--s7); border-radius: var(--r); background: var(--surf); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: var(--surf-hi); }   /* phones and tablets: the simpler lit panel under the photo */
+  .sell__panel .fld__i { background: var(--n-1); }
+}
+@media (max-width: 767px) {
+  .sell__bg { aspect-ratio: 4 / 5; }
+  .sell__bg img { object-position: 50% 50%; }   /* the phone source is its own 4:5 crop on the corner (prep_images.py) */
+  .sell__g { margin-top: calc(-1 * var(--s13)); }
+  .sell__panel { padding: var(--s6) var(--s5); }
+  .offer__act .btn { flex: 1 1 100%; }
+}
+
+/* ---------- 4 · the visual break (financing): a pinned video stage; About slides over it.
+   Scroll budget: the stage pins for --hold (a still beat with the CTA in full view), then one stage-height while the
+   next section rides up over it. Native scroll and position: sticky only; no scroll library. */
+.vb { --stage: max(560px, 100svh); --hold: 28svh; position: relative; height: calc(2 * var(--stage) + var(--hold)); border-top: 1px solid var(--line-2); }   /* flush under Sell: one hairline, no gap */
+.vb__stage { position: sticky; top: 0; height: var(--stage); overflow: hidden; background: var(--n-1); isolation: isolate; }
+.vb__poster, .vb__poster img, .vb__video { position: absolute; inset: 0; width: 100%; height: 100%; }
+.vb__poster img, .vb__video { object-fit: cover; object-position: 60% 0%; }
+.vb__video { opacity: 0; transition: opacity 600ms linear; }
+.vb__video.is-on { opacity: 1; }
+.vb__scrim {
+  position: absolute; inset: 0; pointer-events: none;
+  background:
+    linear-gradient(90deg, rgb(var(--shade) / .9) 0%, rgb(var(--shade) / .74) 38%, rgb(var(--shade) / .3) 72%, rgb(var(--shade) / .2) 100%),
+    linear-gradient(0deg, rgb(var(--shade) / .45), rgb(var(--shade) / 0) 40%);
+}
+.vb__in { position: relative; height: 100%; display: flex; align-items: center; padding-top: var(--hdr); padding-bottom: var(--s10); }
+.vb__copy { max-width: 1160px; }   /* "Then come see the car." stays one line at the 92px cap */
+.vb__h { font-size: clamp(40px, 5.4vw, 92px); font-weight: 700; line-height: 1; letter-spacing: -.032em; text-wrap: balance; }
+.vb__lead { margin-top: var(--s6); max-width: 30em; font-size: var(--fs-lead); line-height: 1.45; color: var(--ink-1); }
+.vb__copy .ctas { align-items: center; gap: var(--s3) var(--s7); }
+.vb__toggle {
+  position: absolute; z-index: 2; right: var(--pad); bottom: var(--s7); width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center;
+  border: 1px solid var(--edge-ctl); border-radius: var(--r); background: var(--veil-2); color: var(--ink-1); cursor: pointer;
+}
+.vb__toggle[hidden] { display: none; }
+.vb__toggle:hover { background: var(--fill-hover); }
+.vb__toggle svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.vb__i-play { display: none; }
+.vb__toggle[aria-pressed="true"] .vb__i-pause { display: none; }
+.vb__toggle[aria-pressed="true"] .vb__i-play { display: block; }
+@media (orientation: portrait) and (max-width: 1100px) {
+  .vb__poster img, .vb__video { object-position: 50% 40%; }
+  .vb__scrim { background: linear-gradient(180deg, rgb(var(--shade) / .35) 0%, rgb(var(--shade) / .2) 30%, rgb(var(--shade) / .82) 58%, rgb(var(--shade) / .94) 100%); }
+  .vb__in { align-items: flex-end; padding-bottom: calc(var(--s7) + 44px + var(--s6)); }
+}
+/* portrait tablets get the wide loop (main.js), cropped to keep the sign and the car's face in frame */
+@media (orientation: portrait) and (min-width: 768px) and (max-width: 1100px) {
+  .vb__poster img, .vb__video { object-position: 86% 0%; }
+}
+@media (max-width: 559px) { .vb__copy .ctas .btn { flex: 1 1 100%; } }
+
+/* ---------- 6 · reviews: the sheet that covers the break. Its own tone (a step above the page black) and a hairline
+   edge, so it reads as a sheet over the video. Sized to its content; the About band that follows is opaque too, so the
+   pinned stage is always covered. */
+.rev {
+  --stage: max(560px, 100svh); position: relative; z-index: 2; margin-top: calc(-1 * var(--stage));
+  color: var(--ink-1); padding: var(--sec) 0; isolation: isolate;
+  background: radial-gradient(35% 46% at 14% 38%, rgb(var(--lite) / .06), transparent 70%), var(--n-2);   /* the pool ends inside the sheet (no cut at its top) */
+}
+/* the neon seams (exactly two on the page: this sheet's top edge and the footer's): a 1px tube, brightest at the centre,
+   and its light cast onto the surface below it only, never over the video or a photo */
+.rev::after, .ftr::after {
+  content: ''; position: absolute; left: 0; right: 0; top: 0; height: 22px; pointer-events: none;
+  background:
+    linear-gradient(90deg, transparent, rgb(var(--red-glow) / .6) 50%, transparent) top / 100% 1px no-repeat,
+    radial-gradient(50% 100% at 50% 0%, rgb(var(--red-glow) / .18), transparent);
+}
+.about, .ig, .visit, .ftr { position: relative; z-index: 2; }   /* everything after the sheet paints above the stage */
+.rev__g { align-items: start; row-gap: var(--s9); }
+.rev__score { grid-column: content-start / 5; }
+.rev__num { font-size: var(--fs-num); font-weight: 800; line-height: .9; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.rev__stars { font-size: 15px; line-height: 1; letter-spacing: .14em; color: var(--ink-1); }
+.rev__stars--lg { margin-top: var(--s5); font-size: 24px; }
+.rev__count { margin-top: var(--s4); font-size: 18px; font-weight: 500; }
+.rev__score .lnk { margin-top: var(--s1); color: var(--ink-1); }
+.rev__note { margin-top: var(--s3); font-size: var(--fs-small); color: var(--ink-2); }
+.rev__by { font-size: var(--fs-meta); font-weight: 500; color: var(--ink-2); }
+/* the lead quote, large, on the sheet itself */
+.rev__main { grid-column: 5 / content-end; }
+.rev__lead blockquote { margin-top: var(--s4); }
+.rev__lead blockquote p { font-size: clamp(26px, 2.4vw, 44px); font-weight: 500; line-height: 1.2; letter-spacing: -.02em; max-width: 26em; }
+.rev__lead .rev__by { margin-top: var(--s5); }
+/* round S: the other reviews as a rail of compact cards. It starts on the content edge and runs off the right of the
+   screen (grid line full-end: the section's own edge, no 100vw); the last visible card fades out. Native scroll-snap,
+   so it scrolls without scripts; rev.js adds the buttons, arrow keys and drag. It never moves by itself. */
+.rev__railhead { grid-column: content; display: flex; align-items: center; justify-content: space-between; gap: var(--s5); margin-bottom: calc(-1 * var(--s5)); }
+.rev__more { font-size: var(--fs-meta); font-weight: 600; color: var(--ink-2); }
+.rev__ctl { display: flex; gap: var(--s3); }
+.rev__rail {
+  /* edge to edge like the logo band: the rail spans the section; its start padding puts the first card on the content
+     grid line at rest, and a fade lives in each side margin, so a card at rest is crisp and a card passing out
+     either side dissolves into the ground. The right fade is a little wider, and the end padding matches it, so the
+     last card ("370 reviews") lands clear of it at the end of the scroll. */
+  --m: max(var(--pad), calc((100% - var(--maxw)) / 2));
+  --fr: calc(var(--m) + 40px);
+  grid-column: full; min-width: 0;
+  overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none;
+  padding-block: var(--s2); padding-inline: var(--m) var(--fr); scroll-padding-inline: var(--m) var(--fr);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 var(--m), #000 calc(100% - var(--fr)), transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 var(--m), #000 calc(100% - var(--fr)), transparent 100%);
+}
+.rev__rail::-webkit-scrollbar { display: none; }
+.rev__rail:focus-visible { outline: 2px solid var(--ink-1); outline-offset: 2px; }
+.rev__rail.is-drag { cursor: grabbing; scroll-snap-type: none; }
+.rev__rail.is-drag a { pointer-events: none; }
+.rev__cards { display: flex; align-items: stretch; gap: var(--gut); width: max-content; }
+.rev__card {
+  --card: clamp(340px, 24vw, 420px);
+  position: relative; flex: 0 0 var(--card); width: var(--card); min-height: 300px; scroll-snap-align: start;
+  display: flex; flex-direction: column; padding: var(--s7);
+  background: var(--surf-raised); border: 1px solid var(--line-2); border-radius: var(--r); box-shadow: var(--surf-hi);
+}
+.rev__card blockquote { margin-top: var(--s4); }
+.rev__card blockquote p { font-size: 17px; line-height: 1.5; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 8; overflow: hidden; }   /* a safety net: the excerpts are chosen to fit */
+.rev__card .rev__by { margin-top: auto; padding-top: var(--s5); }
+.rev__read { align-self: flex-start; display: inline-flex; align-items: center; gap: .35em; min-height: 44px; margin-bottom: calc(-1 * var(--s3)); font-size: var(--fs-meta); font-weight: 600; color: var(--ink-1); text-decoration: none; }
+.rev__read:hover { text-decoration: underline; text-underline-offset: 3px; }
+/* the last card: the way to all of them */
+.rev__card--all { padding: 0; }
+.rev__all { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; gap: var(--s2); padding: var(--s7); color: var(--ink-1); text-decoration: none; border-radius: inherit; }
+.rev__allN { font-size: clamp(30px, 2.4vw, 40px); font-weight: 700; letter-spacing: -.02em; line-height: 1.05; }
+.rev__allL { font-size: var(--fs-meta); font-weight: 600; color: var(--ink-2); }
+.rev__all:hover .rev__allL { color: var(--ink-1); }
+.rev__all:focus-visible { outline: 2px solid var(--ink-1); outline-offset: 3px; }
+@media (max-width: 1023px) {
+  .rev__score, .rev__main { grid-column: content; }
+}
+@media (max-width: 767px) {
+  .rev__score { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--s5); align-items: end; }
+  .rev__num { grid-row: 1 / span 2; font-size: 96px; }
+  .rev__stars--lg { margin-top: 0; font-size: 20px; }
+  .rev__count { margin-top: var(--s2); font-size: 17px; }
+  .rev__score .lnk, .rev__note { grid-column: 1 / -1; }
+  .rev__score .lnk { margin-top: var(--s5); }
+  .rev__card { --card: min(82vw, 340px); padding: var(--s6); min-height: 280px; }
+  .rev__all { padding: var(--s6); }
+  .rev__rail { --fr: calc(var(--m) + 24px); }
+}
+
+/* ---------- 7 · about: one statement at display size on the dark ground (motion.js may scrub its words from dim to
+   ink); the room photo sits far back, dimmed. Scripts off or reduced motion: the statement is simply in full ink. */
+.about { display: grid; align-items: center; background: var(--n-1); overflow: clip; isolation: isolate; border-top: 1px solid var(--line-2); }
+.about__bg, .about__bg img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.about__bg img { object-fit: cover; object-position: 60% 22%; opacity: .6; }
+.about__bg::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen;
+  background: radial-gradient(ellipse var(--bloom-w, 26%) var(--bloom-h, 30%) at var(--bloom-x, 60%) var(--bloom-y, 22%), rgb(var(--sign-glow) / .18), transparent 70%);
+}
+.about__scrim { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgb(var(--shade) / .78) 0%, rgb(var(--shade) / .58) 45%, rgb(var(--shade) / .25) 100%), linear-gradient(180deg, var(--n-1) 0%, rgb(var(--shade) / 0) 22%, rgb(var(--shade) / 0) 78%, var(--n-1) 100%); }
+.about__in { position: relative; padding-block: var(--s12); }
+.about__label { font-size: var(--fs-meta); font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--red-ink); }
+.about__statement {
+  margin-top: var(--s6); max-width: 15em;
+  font-size: clamp(34px, 5.6vw, 96px); font-weight: 650; line-height: 1.04; letter-spacing: -.035em; color: var(--ink-1);
+}
+.about__statement .w { display: inline; }
+/* round X: the action and the trust mark under the statement: the primary button, then BBB's own mark with the rating as
+   our text, on one row (wrapping under the button on narrow screens) */
+.about__fact { margin-top: 36px; display: flex; align-items: center; flex-wrap: wrap; gap: var(--s5) var(--s8); }
+.about__bbb { display: inline-flex; align-items: center; gap: var(--s4); min-height: 44px; font-size: var(--fs-small); font-weight: 500; color: rgb(var(--lite) / .9); text-decoration: none; }
+.about__bbb img { display: block; width: auto; height: 40px; border-radius: 3px; }
+.about__bbb:hover span { color: var(--ink-1); text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 767px) {
+  .about__bg img { opacity: .5; }
+  /* phones: the type covers the whole band, so one even veil instead of the side-lit scrim (fact line AA over the white Rivian, measured) */
+  .about__scrim { background: linear-gradient(180deg, var(--n-1) 0%, rgb(var(--shade) / .62) 20%, rgb(var(--shade) / .72) 75%, var(--n-1) 100%); }
+  .about__in { padding-block: var(--s12); }
+  .about__statement { margin-top: var(--s4); }
+  .about__fact { margin-top: var(--s7); }
+  .about__cta { flex: 1 1 100%; }      /* phones: the button full width, the BBB mark under it */
+}
+
+/* ---------- 8 · instagram (round L, Premier's structure): a head row, then a rail of tall 5:8 tiles that starts on
+   the content edge and runs off the right of the screen. Reels first, playing inline; then photo posts. */
+.ig { background: var(--n-1); padding-top: var(--sec); }
+.ig__head { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: var(--s4) var(--s7); margin-bottom: var(--s7); }
+.ig__h { font-size: clamp(28px, 2.6vw, 40px); font-weight: 700; letter-spacing: -.025em; line-height: 1.1; overflow-wrap: anywhere; }
+.ig__sub { margin-top: var(--s3); font-size: var(--fs-ui); color: var(--ink-2); }
+.ig__ctl { display: flex; align-items: center; gap: var(--s3); }
+.ig__follow { margin-right: var(--s5); }   /* the link, then the two rail arrows as a pair */
+.ig__btn {
+  display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; flex: none; padding: 0;
+  border: 1px solid var(--edge-ctl); border-radius: var(--r); background: transparent; color: var(--ink-1); cursor: pointer;
+  transition: background-color var(--t-fast) var(--ease), opacity var(--t-fast) var(--ease);
+}
+.ig__btn[hidden] { display: none; }
+.ig__btn:hover { background: var(--fill-hover); }
+.ig__btn:disabled { opacity: .35; cursor: default; background: transparent; }
+.ig__btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+/* the rail: padded so the first tile sits on the content edge; the last tiles run off the right */
+.ig__rail {
+  --tile: clamp(240px, 29vw, 440px);
+  overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none;
+  padding-inline: max(var(--pad), calc((100% - var(--maxw)) / 2));
+  scroll-padding-inline: max(var(--pad), calc((100% - var(--maxw)) / 2));
+}
+.ig__rail::-webkit-scrollbar { display: none; }
+.ig__rail:focus-visible { outline: 2px solid var(--ink-1); outline-offset: -2px; }
+.ig__rail.is-drag { cursor: grabbing; scroll-snap-type: none; }
+.ig__rail.is-drag a { pointer-events: none; }
+.ig__list { display: flex; gap: var(--gut); width: max-content; }
+.ig__tile { position: relative; flex: 0 0 var(--tile); width: var(--tile); scroll-snap-align: start; }
+.ig__a { position: relative; display: block; aspect-ratio: 5 / 8; overflow: hidden; border-radius: var(--r); background: var(--n-2); color: var(--ink-1); text-decoration: none; }
+.ig__a:focus-visible { outline: 2px solid var(--ink-1); outline-offset: 3px; }
+.ig__img, .ig__v { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.ig__img { transition: transform var(--m-dur-move, 700ms) var(--m-ease-out, ease-out); }
+.ig__a:hover .ig__img { transform: scale(1.03); }
+.ig__v { opacity: 0; transition: opacity var(--m-dur-3, 560ms) linear; }
+.ig__v.is-on { opacity: 1; }
+/* reel tiles: a bottom scrim carries the credit; the play / pause button sits bottom-left like the reference's glyph */
+.ig__tile--v .ig__a::after { content: ''; position: absolute; inset: auto 0 0; height: 40%; background: linear-gradient(rgb(var(--shade) / 0), rgb(var(--shade) / .6) 45%, rgb(var(--shade) / .88)); pointer-events: none; }
+.ig__credit { position: absolute; z-index: 1; left: var(--s5); right: var(--s5); bottom: var(--s5); font-size: var(--fs-small); font-weight: 500; line-height: 1.3; }   /* on the tile's own bottom shade */
+/* no controls on the footage (as the reference). Only when the reels cannot autoplay (reduced motion, or the browser
+   blocked it: ig.js sets .ig.no-auto) does a paused reel show a light play glyph in its centre, on a 64px invisible hit
+   area; once it plays the glyph goes. The head row's toggle stops or starts all three. */
+.ig__play {
+  position: absolute; z-index: 2; left: 50%; top: 50%; width: 64px; height: 64px; margin: -32px 0 0 -32px; padding: 0;
+  display: none; align-items: center; justify-content: center; border: 0; border-radius: 50%; background: none; color: var(--ink-1); cursor: pointer;
+  filter: drop-shadow(0 2px 10px rgb(0 0 0 / .6));
+}
+.ig__play svg { width: 30px; height: 30px; fill: currentColor; transition: transform var(--t-fast) var(--ease); }
+.ig__play:hover svg { transform: scale(1.08); }
+.ig__play:focus-visible { outline: 2px solid var(--ink-1); outline-offset: 2px; }
+.ig.no-auto .ig__tile:not(.is-playing) .ig__play { display: flex; }
+@media (max-width: 767px) {
+  .ig__head { align-items: flex-start; flex-direction: column; }
+  .ig__ctl { width: 100%; }
+  .ig__follow { margin-right: auto; }
+  .ig__rail { --tile: 76vw; }
+}
+@media (prefers-reduced-motion: reduce) { .ig__a:hover .ig__img { transform: none; } }
+
+/* ---------- 8 · visit + footer */
+.visit { position: relative; isolation: isolate; background: var(--n-0); padding-top: var(--sec); }
+.visit__head { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: var(--s6) var(--s7); padding-bottom: var(--s10); }
+
+/* the map band: edge to edge; the card with address, phone and directions sits over it from 1024 up */
+.map { --mx: 0px; position: relative; background: var(--n-2); }
+@media (min-width: 1024px) { .map { --mx: 12vw; } }       /* the pin sits right of centre, clear of the card */
+.map__view { position: relative; height: clamp(380px, 28vw, 520px); overflow: hidden; isolation: isolate; }
+.map__poster, .map__frame { position: absolute; top: 50%; left: calc(50% + var(--mx)); transform: translate(-50%, -50%); border: 0; }
+.map__poster { width: 3328px; max-width: none; height: 560px; }   /* fills 2560 plus the pin offset */
+.map__frame { width: calc(100% + 2 * var(--mx)); height: 100%; opacity: 0; transition: opacity 400ms linear; }
+.map__frame.is-in { opacity: 1; }
+/* one treatment for poster and live map: the OSM standard style, inverted to a dark grey ground */
+.map__poster, .map__frame { filter: grayscale(1) invert(1) brightness(.8) contrast(1.15); }
+.map__shield { position: absolute; inset: 0; z-index: 2; cursor: pointer; display: flex; align-items: flex-start; justify-content: center; padding-top: var(--s6); }
+.map[data-active] .map__shield { pointer-events: none; }
+.map__hint {
+  padding: var(--s2) var(--s4); border-radius: var(--r); background: var(--veil); border: 1px solid var(--line-2);
+  font-size: var(--fs-small); font-weight: 500; color: var(--ink-1); opacity: 0; transition: opacity var(--t-fast) var(--ease);
+}
+.map__hint--t { display: none; }
+.map__shield:hover .map__hint { opacity: 1; }
+.map[data-active] .map__hint, html:not(.js) .map__hint { display: none; }
+@media (hover: none) { .map__hint { opacity: 1; } .map__hint--p { display: none; } .map__hint--t { display: inline; } }
+/* the pin: the one red on the band. Same footprint as the embed's own marker (25x41, tip on the point), which it covers
+   until the visitor starts to explore; then it steps aside and the embed's marker, bound to the map, takes over. */
+.map__pin {
+  position: absolute; z-index: 3; left: calc(50% + var(--mx)); top: 50%; width: 28px; height: 42px; transform: translate(-50%, -100%);
+  pointer-events: none;
+}
+.map__pin svg { width: 100%; height: 100%; display: block; }
+.map[data-explored] .map__pin { display: none; }
+.map__attr {
+  position: absolute; z-index: 3; right: var(--pad); bottom: var(--s4); padding: var(--s1) var(--s3); border-radius: var(--r); background: var(--veil);
+  font-size: var(--fs-small); color: var(--ink-2); line-height: 1.4;
+}
+.map__attr a { color: var(--ink-1); }
+.map__wrap { position: absolute; inset: 0; z-index: 4; display: flex; align-items: center; pointer-events: none; }
+.map__card {
+  pointer-events: auto; width: 400px; padding: var(--s7); display: grid; gap: var(--s6); justify-items: start;
+  position: relative; background: var(--surf); border: 1px solid var(--line-2); border-radius: var(--r); box-shadow: var(--surf-hi), 0 24px 60px -24px rgb(0 0 0 / .7);
+}
+.visit__list { display: grid; gap: 0; width: 100%; }
+.visit__list div { padding: var(--s3) 0; border-top: 1px solid var(--line-2); }
+.visit__list div:first-child { border-top: 0; padding-top: 0; }
+.visit__list dt { font-size: var(--fs-meta); color: var(--ink-2); font-weight: 500; }
+.visit__list dd { margin-top: 2px; font-size: 20px; font-weight: 600; line-height: 1.3; letter-spacing: -.01em; overflow-wrap: anywhere; }
+.visit__list dd a { text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; }
+.visit__list dd a:hover { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+@media (max-width: 1023px) {
+  .map__view { height: clamp(320px, 50vw, 400px); }
+  .map__wrap { position: static; display: block; padding-top: var(--s9); padding-bottom: var(--s9); background: none; }
+  .map__card { width: auto; padding: 0; background: none; border: 0; box-shadow: none; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
+}
+@media (max-width: 767px) {
+  .map__card { grid-template-columns: minmax(0, 1fr); }
+  .map__go { width: 100%; }
+}
+
+.ftr {
+  isolation: isolate; padding: var(--s9) 0 var(--s4); font-size: var(--fs-meta); color: var(--ink-2);
+  background: radial-gradient(70% 140% at 50% 130%, rgb(var(--red-glow) / .18), transparent 70%), var(--n-0);   /* the page ends in light */
+}
+.ftr__top { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: var(--s6) var(--s12); align-items: start; }
+.ftr__lbl { color: var(--ink-2); }
+.ftr__addr p + p { margin-top: var(--s2); }
+.ftr__addr { color: var(--ink-1); line-height: 1.5; }
+.ftr__addr .ftr__lbl { color: var(--ink-2); }
+.ftr__contact a { display: inline-block; padding: 11px 0; margin: -11px 0; color: var(--ink-1); text-decoration: none; }
+.ftr__contact a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.ftr__nav { display: grid; grid-template-columns: repeat(2, auto); grid-auto-flow: column; grid-template-rows: repeat(3, auto); column-gap: var(--s8); }
+.ftr__social { display: flex; flex-direction: column; }
+.ftr__nav a, .ftr__social a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--s2); margin-left: calc(-1 * var(--s2)); text-decoration: none; color: var(--ink-2); border-radius: var(--r); }
+.ftr__nav a:hover, .ftr__social a:hover { color: var(--ink-1); background: var(--fill-hover); }
+/* the closing wordmark: one line across the column from 1024 up (sized to the container), two lines on phones */
+.ftr__markw { container-type: inline-size; margin-top: var(--s8); }
+.ftr__mark {
+  font-size: calc(100cqi / var(--mark-k, 9.35)); font-weight: 700; line-height: .92; letter-spacing: -.045em;
+  white-space: nowrap; color: var(--ink-1);
+}
+.ftr__base {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 0 var(--s7); margin-top: var(--s6); padding-top: var(--s3);
+  background: linear-gradient(var(--line-2), var(--line-2)) top / 100% 1px no-repeat content-box;   /* the hairline spans the content column only */
+}
+.ftr__base a { color: var(--ink-2); text-decoration: none; text-underline-offset: 3px; display: inline-flex; align-items: center; min-height: 44px; }
+.ftr__base a:hover { color: var(--ink-1); text-decoration: underline; }
+.ftr__copy { display: flex; align-items: center; min-height: 44px; }
+.ftr__legal { display: flex; flex-wrap: wrap; gap: 0 var(--s6); }
+.ftr__pow { margin-left: auto; display: flex; align-items: center; white-space: pre; }   /* the space before the link is the text's own */
+/* below 900 the row would wrap with powered-by stranded on the right: three deliberate lines instead */
+@media (max-width: 899px) {
+  .ftr__base { flex-direction: column; align-items: flex-start; }
+  .ftr__legal { column-gap: var(--s5); }
+  .ftr__pow { margin-left: 0; }
+}
+@media (max-width: 767px) {
+  .ftr { padding-top: var(--s9); }
+  .ftr__top { grid-template-columns: minmax(0, 1fr); row-gap: var(--s5); }
+  .ftr__nav { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--s5); }
+  .ftr__nav a { white-space: nowrap; }
+  .ftr__social { flex-direction: row; flex-wrap: wrap; gap: 0 var(--s5); }
+  .ftr__markw { margin-top: var(--s8); }
+  .ftr__mark { white-space: normal; font-size: calc(100cqi / var(--mark-k2, 5.9)); }
+
+}
+
+/* ---------- round N · light on the surfaces.
+   The lit edge: a 1px ring over each lit surface's own border, in the Sell glass pane's language (brightest at the top-left,
+   gone by the bottom-right), quieter than the pane. It sits on the border only, never over a photo. */
+.car::before, .feat__info::before, .rev__card::before, .search__row::before, .floor__empty::before {
+  content: ''; position: absolute; inset: -1px; z-index: 3; pointer-events: none; border-radius: inherit; padding: 1px;
+  background: linear-gradient(135deg, rgb(var(--lite) / .24) 0%, rgb(var(--lite) / .08) 28%, rgb(var(--lite) / .02) 64%, transparent 100%);   /* the glass pane's edge light, quieter */
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.floor__empty { position: relative; }
+@media (min-width: 1024px) { .map__card::before { content: ''; position: absolute; inset: -1px; pointer-events: none; border-radius: inherit; padding: 1px; background: linear-gradient(135deg, rgb(var(--lite) / .24) 0%, rgb(var(--lite) / .08) 28%, rgb(var(--lite) / .02) 64%, transparent 100%); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); } }
+/* grain on the ground sections only (floor, featured, reviews, visit, footer): one static tile, overlay at .07, under
+   every card, photo and line of type (z-index -1 inside each isolated section) */
+.floor::before, .feat::before, .rev::before, .visit::before, .ftr::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: url(img/grain.png) 0 0 / 256px 256px repeat; opacity: .07; mix-blend-mode: overlay;
+}
+
+/* ---------- round X: one hover language for the cards. A card lifts a few pixels on a soft deeper shadow, its edge a touch
+   brighter; everything that changes on it shares one timing (in: a gentle ease-out over --m-dur-lift, out a little
+   quicker), so the card moves as one thing. While the pointer is in a group (reviews, body tiles) the others dim, and the
+   dim holds across the gaps (the trigger is the group, not the card). A hidden strip under a lifted card keeps it hovered,
+   so it never jitters off the pointer. Pointer devices only; reduced motion: no translate, instant states. */
+:root { --lift-in: var(--m-dur-lift, var(--m-dur-step)); --lift-out: var(--m-dur-lift-out, var(--m-dur-step)); --lift-ease: var(--m-ease-out); }
+.car, .rev__card, .ig__tile {
+  transition: transform var(--lift-out) var(--lift-ease), box-shadow var(--lift-out) var(--lift-ease), border-color var(--lift-out) var(--lift-ease), opacity var(--lift-out) var(--lift-ease), color var(--lift-out) var(--lift-ease);
+}
+.car__cta, .car__arrow { transition: color var(--lift-out) var(--lift-ease), transform var(--lift-out) var(--lift-ease), opacity var(--lift-out) var(--lift-ease); }
+@media (hover: hover) and (pointer: fine) {
+  .car:hover, .car:focus-within, .rev__card:hover, .rev__card:focus-within, .ig__tile:hover, .ig__tile:focus-within {
+    transition-duration: var(--lift-in); will-change: transform;
+  }
+  .car:hover .car__cta, .car:hover .car__arrow { transition-duration: var(--lift-in); }
+  /* the floor's cards: 5px */
+  .car:hover, .car:focus-within { transform: translate3d(0, -5px, 0); box-shadow: 0 22px 44px -22px rgb(0 0 0 / .75), var(--surf-hi); border-color: var(--edge-hover); }
+  /* reviews, Instagram: smaller */
+  .rev__card:hover, .rev__card:focus-within { transform: translate3d(0, -4px, 0); box-shadow: 0 18px 36px -20px rgb(0 0 0 / .7), var(--surf-hi); border-color: var(--edge-hover); }
+  .ig__tile:hover, .ig__tile:focus-within { transform: translate3d(0, -3px, 0); }
+  /* the strip that keeps a lifted card under the pointer */
+  .car:hover::after, .rev__card:hover::after, .ig__tile:hover::after { content: ''; position: absolute; left: 0; right: 0; bottom: -8px; height: 8px; }
+  /* reviews: the others dim to .6 while the pointer (or focus) is in the rail; the dim holds across the gaps */
+  .rev__cards:hover .rev__card:not(:hover), .rev__cards:has(:focus-visible) .rev__card:not(:focus-within) { opacity: .6; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .car:hover, .car:focus-within, .rev__card:hover, .rev__card:focus-within, .ig__tile:hover, .ig__tile:focus-within { transform: none; }
+}
+
+/* ---------- reduced motion: every transition becomes instant; nothing else changes */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0s !important; animation-duration: 0s !important; }
+}
