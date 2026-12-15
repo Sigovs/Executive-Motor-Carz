@@ -167,7 +167,7 @@ def page(c):
             <a class="btn btn--red" href="#ask">Ask about this car</a>
             <a class="btn btn--line" href="tel:+18475493333">Call (847) 549&#8209;3333</a>
           </div>
-          <p class="vdp__fin"><a class="lnk" href="./#financing">Financing options <span aria-hidden="true">→</span></a></p>
+          <p class="vdp__fin"><a class="lnk lnk--d" href="./#financing">Financing options <span aria-hidden="true">→</span></a></p>
         </aside>
       </div>
     </div>
