@@ -13,8 +13,10 @@
   const hero = $('.hero');
   const floorTop = $('#floor');
   let ticking = false;
+  const srp = document.body.classList.contains('srp');            // v4 · the inventory page: no hero, the bar is solid from the top
   const setHdr = () => {
     ticking = false;
+    if (!hero) { hdr.dataset.s = 'solid'; return; }
     // the floor's top edge, not the hero's bottom: the hero may stay pinned while the floor rises over it (motion.css)
     const edge = floorTop ? floorTop.getBoundingClientRect().top : hero.getBoundingClientRect().bottom;
     const s = edge <= hdr.offsetHeight ? 'solid' : 'top';
@@ -246,14 +248,14 @@
      with the same view transition the tabs had); the button opens the dealer's inventory search with the same choices
      (make[], model[], vehicle_type[], end_price, start_year: each verified on their site). Options that would match no
      car under the other choices are disabled; Model lists only the chosen make's models. */
-  const GRID = 4;                                                 // v4 · one row: CSS shows 4 from 1800px, 3 below (a swipe rail under 1024)
+  const GRID = srp ? Infinity : 4;                                                 // v4 · one row: CSS shows 4 from 1800px, 3 below (a swipe rail under 1024)
   const search = $('#search');
   const cars = $$('#cars .car');
   const floorLive = $('#floorLive');
   if (search && cars.length) {
     search.hidden = false;
     const fields = {};
-    boxes.forEach((b) => { if (b.key) fields[b.key] = b; });
+    boxes.forEach((b) => { if (b.key && b.key !== 'sort') fields[b.key] = b; });
     const go = $('.search__go', search);
     const countEl = $('[data-count]', go);
     const status = $('#searchStatus');
@@ -360,7 +362,25 @@
     }
     const chipBtn = $('.search__chip', search);
     if (chipBtn) chipBtn.addEventListener('click', () => { fields.body.set(''); apply(true); fields.make.btn.focus(); });
-    search.addEventListener('submit', (e) => { e.preventDefault(); location.href = go.href; });
+    search.addEventListener('submit', (e) => { e.preventDefault(); if (!srp) location.href = go.href; });
+    // v4 · the inventory page's sort: reorders the floor's running order, then the filter runs again
+    const sortBox = boxes.find((b) => b.key === 'sort');
+    if (sortBox) {
+      const list = $('#cars');
+      const by = {
+        '': (a, b) => order0.indexOf(a) - order0.indexOf(b),
+        'price-asc': (a, b) => a.dataset.price - b.dataset.price,
+        'price-desc': (a, b) => b.dataset.price - a.dataset.price,
+        'year-desc': (a, b) => b.dataset.year - a.dataset.year || b.dataset.price - a.dataset.price,
+        'miles-asc': (a, b) => a.dataset.miles - b.dataset.miles,
+      };
+      const order0 = order.slice();
+      sortBox.input.addEventListener('input', () => {
+        order.sort(by[sortBox.input.value] || by['']);
+        order.forEach((c, i) => { list.appendChild(c); c.dataset.n0 = String(i + 1); });
+        apply(true);
+      });
+    }
     // Shop by: a body tile or a marque sets the bar (alone) and returns to the cards
     $$('[data-set-body], [data-set-make]').forEach((a) => a.addEventListener('click', (e) => {
       e.preventDefault();
@@ -371,6 +391,17 @@
       search.scrollIntoView({ behavior: still.matches ? 'auto' : 'smooth', block: 'start' });
       (a.dataset.setBody ? fields.body : fields.make).btn.focus({ preventScroll: true });
     }));
+    // v4 · the inventory page opens with the homepage bar's choices (the same query the button builds)
+    if (srp && location.search) {
+      const got = new Set(decodeURIComponent(location.search.slice(1)).split('&'));
+      Object.values(fields).forEach((f) => {
+        const o = f.opts.find((x) => x.dataset.q && got.has(decodeURIComponent(x.dataset.q)));
+        if (o) f.set(o.dataset.value);
+      });
+      const kw = new URLSearchParams(location.search).get('searchstring');
+      if (kw && kwIn) kwIn.value = kw;
+      apply(false);
+    }
     refresh();
   }
 
@@ -477,6 +508,7 @@
 
   /* ---------- sell form: validate in place; input survives a failure; states idle / submitting / sent / failed */
   const form = $('#offer');
+  if (!form) return;                                              // pages without the sell form (the inventory page)
   const live = $('#offerLive');
   const fail = $('#offerFail');
   const sent = $('#offerSent');
