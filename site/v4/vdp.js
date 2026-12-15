@@ -35,9 +35,9 @@
     next.addEventListener('click', function () { go(cur + 1); });
     thumbs.forEach(function (t, k) { t.addEventListener('click', function (e) { e.preventDefault(); go(k); }); });
     // full screen: a native modal dialog (focus kept inside, Esc closes); its own swipe track of the large photos, built on first open
-    var dlg = g.parentNode.querySelector('.lb'), full = g.querySelector('.gal__full');
+    var dlg = g.parentNode.querySelector('.pv'), full = g.querySelector('.gal__full');
     if (dlg && dlg.showModal) {
-      var lt = dlg.querySelector('.lb__track'), lpos = dlg.querySelector('[data-lbpos]'), li = 0, built = false;
+      var lt = dlg.querySelector('.pv__track'), lpos = dlg.querySelector('[data-lbpos]'), li = 0, built = false;
       var lgo = function (i, inst) {
         i = Math.max(0, Math.min(slides.length - 1, i));
         lt.scrollTo({ left: i * lt.clientWidth, behavior: inst || still.matches ? 'auto' : 'smooth' });
@@ -46,7 +46,7 @@
         if (!built) {
           slides.forEach(function (s) {
             var im = s.querySelector('img'), big = (im.getAttribute('srcset') || '').split(',').pop().trim().split(' ')[0] || im.src;
-            var l = document.createElement('li'); l.className = 'lb__s';
+            var l = document.createElement('li'); l.className = 'pv__s';
             l.innerHTML = '<img alt="" decoding="async" loading="lazy">';
             l.firstChild.src = big; l.firstChild.alt = im.alt;
             lt.appendChild(l);
@@ -54,7 +54,7 @@
           built = true;
         }
         dlg.showModal();
-        document.documentElement.classList.add('lb-open');
+        document.documentElement.classList.add('pv-open');
         li = cur; lpos.textContent = cur + 1;
         lgo(cur, true);
         lt.focus({ preventScroll: true });
@@ -63,16 +63,16 @@
         var i = Math.round(lt.scrollLeft / lt.clientWidth);
         if (i !== li) { li = i; lpos.textContent = i + 1; }
       }, { passive: true });
-      dlg.querySelector('.lb__btn--prev').addEventListener('click', function () { lgo(li - 1); });
-      dlg.querySelector('.lb__btn--next').addEventListener('click', function () { lgo(li + 1); });
-      dlg.querySelector('.lb__x').addEventListener('click', function () { dlg.close(); });
-      dlg.addEventListener('click', function (e) { if (e.target === dlg || e.target.classList.contains('lb__s')) dlg.close(); });
+      dlg.querySelector('.pv__btn--prev').addEventListener('click', function () { lgo(li - 1); });
+      dlg.querySelector('.pv__btn--next').addEventListener('click', function () { lgo(li + 1); });
+      dlg.querySelector('.pv__x').addEventListener('click', function () { dlg.close(); });
+      dlg.addEventListener('click', function (e) { if (e.target === dlg || e.target.classList.contains('pv__s')) dlg.close(); });
       lt.addEventListener('keydown', function (e) {
         if (e.key === 'ArrowRight') { e.preventDefault(); lgo(li + 1); }
         if (e.key === 'ArrowLeft') { e.preventDefault(); lgo(li - 1); }
       });
       dlg.addEventListener('close', function () {
-        document.documentElement.classList.remove('lb-open');
+        document.documentElement.classList.remove('pv-open');
         track.scrollTo({ left: slides[li].offsetLeft, behavior: 'auto' });
         full.focus({ preventScroll: true });
       });

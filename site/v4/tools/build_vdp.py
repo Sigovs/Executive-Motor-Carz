@@ -68,7 +68,7 @@ def nav(s):
 top = nav(top)
 rest = nav(cut('<!-- 8 · Visit.', '</html>'))
 rest = re.sub(r'<script src="(spread|ig|rev)\.js\?v=\d+" defer></script>\n', '', rest)
-rest = rest.replace('<script src="motion.js', '<script src="vdp.js?v=2" defer></script>\n<script src="motion.js')
+rest = rest.replace('<script src="motion.js', '<script src="vdp.js?v=3" defer></script>\n<script src="motion.js')
 
 FIRST, LAZY, CUR = ' fetchpriority="high"', ' loading="lazy"', ' aria-current="true"'
 SPEC_KEYS = ['Mileage', 'Exterior', 'Interior', 'Engine', 'Transmission', 'Drivetrain']
@@ -149,12 +149,12 @@ def page(c):
           </div>
           <ul class="gal__thumbs" aria-label="All photos">{thumbs}</ul>
         </div>
-        <dialog class="lb" aria-label="Photos of the {esc(alt)}">
-          <ul class="lb__track" tabindex="0"></ul>
-          <p class="lb__pos" aria-live="polite"><span data-lbpos>1</span> / {n}</p>
-          <button class="lb__btn lb__btn--prev" type="button"><span class="sr">Previous photo</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>
-          <button class="lb__btn lb__btn--next" type="button"><span class="sr">Next photo</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
-          <button class="lb__x" type="button"><span class="sr">Close full screen</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+        <dialog class="pv" aria-label="Photos of the {esc(alt)}">
+          <ul class="pv__track" tabindex="0"></ul>
+          <p class="pv__pos" aria-live="polite"><span data-lbpos>1</span> / {n}</p>
+          <button class="pv__btn pv__btn--prev" type="button"><span class="sr">Previous photo</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>
+          <button class="pv__btn pv__btn--next" type="button"><span class="sr">Next photo</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+          <button class="pv__x" type="button"><span class="sr">Close full screen</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
         </dialog>
         <aside class="vdp__panel" aria-labelledby="car-h">
           {badge}
