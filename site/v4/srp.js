@@ -4,7 +4,7 @@
   'use strict';
   var cars = document.getElementById('cars');
   if (!cars) return;
-  var btns = [].slice.call(document.querySelectorAll('.srp__vbtn'));
+  var btns = [].slice.call(document.querySelectorAll('.srp__vbtn[data-view]'));
   var KEY = 'emc-srp-view';
   var floor = document.getElementById('floor');
   function set(v) {
@@ -20,11 +20,13 @@
 
   // the count follows the filter (main.js fires floor:filter after every change)
   var shown = document.querySelector('[data-shown]');
-  function count() {
+  function count(e) {
     if (!shown) return;
+    if (e && e.detail && typeof e.detail.hits === 'number') { shown.textContent = e.detail.hits; return; }   // every match shows here
     var n = 0;
     [].forEach.call(cars.querySelectorAll('.car'), function (c) { if (c.offsetParent !== null) n++; });
     shown.textContent = cars.hidden ? 0 : n;
   }
   document.addEventListener('floor:filter', count);
+  count();      // a page opened with choices (?make=…, ?saved) was filtered by main.js before this file listened
 })();

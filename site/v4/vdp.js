@@ -1,5 +1,6 @@
-/* EMC v4 · the car page: the photo gallery (a native swipe track; arrows, thumbnails, keys and the counter on top) and the
-   Ask form (until a lead endpoint exists, it opens the visitor's email with the message filled in). */
+/* EMC v4 · the car page: the photo gallery (a native swipe track; arrows, thumbnails, keys and the counter on top), Save
+   and Share on the photo, and the Ask form (until a lead endpoint exists, it opens the visitor's email with the message
+   filled in). */
 (function () {
   'use strict';
   var still = matchMedia('(prefers-reduced-motion: reduce)');
@@ -37,17 +38,20 @@
     // full screen: a native modal dialog (focus kept inside, Esc closes); its own swipe track of the large photos, built on first open
     var dlg = g.parentNode.querySelector('.pv'), full = g.querySelector('.gal__full');
     if (dlg && dlg.showModal) {
-      var lt = dlg.querySelector('.pv__track'), lpos = dlg.querySelector('[data-lbpos]'), li = 0, built = false;
+      var lt = dlg.querySelector('.pv__track'), lpos = dlg.querySelector('[data-lbpos]'), li = 0, built = false, opener = full;
       var lgo = function (i, inst) {
         i = Math.max(0, Math.min(slides.length - 1, i));
         lt.scrollTo({ left: i * lt.clientWidth, behavior: inst || still.matches ? 'auto' : 'smooth' });
       };
-      var open = function () {
+      // opens on photo i (the gallery's tile) or on the photo in view; focus returns to whatever opened it
+      var open = function (i, from) {
+        if (typeof i !== 'number') i = cur;
+        opener = from || full;
         if (!built) {
           slides.forEach(function (s) {
             var im = s.querySelector('img'), big = (im.getAttribute('srcset') || '').split(',').pop().trim().split(' ')[0] || im.src;
             var l = document.createElement('li'); l.className = 'pv__s';
-            l.innerHTML = '<img alt="" decoding="async" loading="lazy">';
+            l.innerHTML = '<img alt="" width="2048" height="1536" decoding="async" loading="lazy">';
             l.firstChild.src = big; l.firstChild.alt = im.alt;
             lt.appendChild(l);
           });
@@ -55,8 +59,8 @@
         }
         dlg.showModal();
         document.documentElement.classList.add('pv-open');
-        li = cur; lpos.textContent = cur + 1;
-        lgo(cur, true);
+        li = i; lpos.textContent = i + 1;
+        lgo(i, true);
         lt.focus({ preventScroll: true });
       };
       lt.addEventListener('scroll', function () {
@@ -74,11 +78,14 @@
       dlg.addEventListener('close', function () {
         document.documentElement.classList.remove('pv-open');
         track.scrollTo({ left: slides[li].offsetLeft, behavior: 'auto' });
-        full.focus({ preventScroll: true });
+        opener.focus({ preventScroll: true });
       });
       full.hidden = false;
-      full.addEventListener('click', open);
-      slides.forEach(function (s) { s.addEventListener('click', open); s.style.cursor = 'zoom-in'; });
+      full.addEventListener('click', function () { open(); });
+      slides.forEach(function (s) { s.addEventListener('click', function () { open(); }); s.style.cursor = 'zoom-in'; });
+      [].forEach.call(document.querySelectorAll('[data-pv]'), function (t) {
+        t.addEventListener('click', function () { open(Number(t.dataset.pv), t); });
+      });
     }
     track.addEventListener('keydown', function (e) {
       if (e.key === 'ArrowRight') { e.preventDefault(); go(cur + 1); }
@@ -87,6 +94,56 @@
       if (e.key === 'End') { e.preventDefault(); go(slides.length - 1); }
     });
   }
+
+  // Save: kept in this browser by the dealer's stock id (the same key inventory.html filters on: main.js). The link
+  // above the gallery counts them and opens the floor on them, so a saved car is always one step away.
+  var KEY = 'emc-saved';
+  var read = function () { try { var a = JSON.parse(localStorage.getItem(KEY)); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
+  var saveBtns = [].slice.call(document.querySelectorAll('[data-save]'));
+  var savedLink = document.querySelector('[data-saved-link]');
+  var paint = function () {
+    var ids = read();
+    saveBtns.forEach(function (b) { b.setAttribute('aria-pressed', String(ids.indexOf(b.dataset.save) > -1)); });
+    if (savedLink) {                                   // counted as inventory.html counts them: the ones still on the floor
+      var floor = (savedLink.dataset.floor || '').split(' ');
+      var n = ids.filter(function (id) { return floor.indexOf(id) > -1; }).length;
+      savedLink.hidden = n === 0;
+      savedLink.querySelector('[data-saved-n]').textContent = n;
+    }
+  };
+  saveBtns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      var ids = read(), id = b.dataset.save, k = ids.indexOf(id);
+      if (k > -1) ids.splice(k, 1); else ids.push(id);
+      try { localStorage.setItem(KEY, JSON.stringify(ids)); } catch (e) {}
+      paint();
+    });
+  });
+  window.addEventListener('storage', function (e) { if (e.key === KEY) paint(); });   // saved or removed in another tab
+  paint();
+
+  // Share: the system sheet where there is one; otherwise the address is copied and the photo says so for a moment.
+  // Closing the sheet (AbortError) is not a failure and says nothing.
+  var say = document.querySelector('.gal__say'), sayT;
+  var tell = function (t) {
+    if (!say) return;
+    say.textContent = t;
+    clearTimeout(sayT);
+    sayT = setTimeout(function () { say.textContent = ''; }, 3200);
+  };
+  [].forEach.call(document.querySelectorAll('[data-share]'), function (b) {
+    b.addEventListener('click', function () {
+      var url = new URL(b.dataset.share, location.href).href, title = b.dataset.title || document.title;
+      var fail = function (e) { if (!e || e.name !== 'AbortError') tell('Could not copy the link'); };
+      var copy = function () {
+        if (!navigator.clipboard) return fail();
+        navigator.clipboard.writeText(url).then(function () { tell('Link copied'); }, fail);
+      };
+      if (!navigator.share) return copy();
+      // a sheet the browser refuses (not one the visitor closed) falls back to the copy
+      navigator.share({ title: title, url: url }).catch(function (e) { if (e && e.name === 'AbortError') return; copy(); });
+    });
+  });
 
   var f = document.querySelector('.ask__form');
   if (f) {

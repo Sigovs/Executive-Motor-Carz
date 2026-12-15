@@ -12,6 +12,12 @@ home = (V4 / 'index.html').read_text(encoding='utf-8')
 inv = json.loads((V4.parent / 'data/inventory.json').read_text(encoding='utf-8'))
 miles = {c['url'].rstrip('/').rsplit('/', 1)[-1]: c['miles'] for c in inv['cars']}
 desc = {c['url'].rstrip('/').rsplit('/', 1)[-1]: ' '.join((c.get('desc') or '').split()) for c in inv['cars']}
+# where the inventory feed has no text (the S-Class), take the car page's own: its "This …" paragraph, not the headline lines
+_vdp = json.loads((V4 / 'data/vdp.json').read_text(encoding='utf-8'))['cars']
+for _cid, _t in desc.items():
+    if not _t and _vdp.get(_cid, {}).get('desc'):
+        _lines = [l.strip() for l in _vdp[_cid]['desc'].split('\n') if l.strip()]
+        desc[_cid] = next((l for l in _lines if l.startswith('This ')), max(_lines, key=len))
 AS_OF = 'Dec 10, 2026'
 
 
@@ -85,6 +91,7 @@ sort = f'''<div class="fld srp__sort" data-lb data-key="sort">
             </div>
           </div>'''
 ico_grid = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1"/></svg>'
+ico_save = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 4h11v16L12 16l-5.5 4z"/></svg>'   # the car page's Save mark
 ico_list = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="6" height="5" rx="1"/><rect x="4" y="14" width="6" height="5" rx="1"/><path d="M13.5 7.5H20M13.5 16.5H20"/></svg>'
 
 main = f'''<main id="main">
@@ -101,6 +108,9 @@ main = f'''<main id="main">
       <div class="srp__bar">
         <p class="srp__count" aria-hidden="true">Showing <span data-shown>{len(inv['cars'])}</span> of {len(inv['cars'])}</p>
         <div class="srp__tools">
+          <!-- Saved: the cars saved on their own pages (vdp.js keeps their stock ids in this browser). Shown by main.js
+               only once one of them is on the floor; pressed, the floor shows only those. inventory.html?saved opens on it. -->
+          <div class="srp__view srp__saved" hidden><button class="srp__vbtn" type="button" data-saved-filter aria-pressed="false">{ico_save}<span>Saved (<span data-saved-n>0</span>)</span></button></div>
           {sort}
           <div class="srp__view" role="group" aria-label="Layout">
             <button class="srp__vbtn" type="button" data-view="grid" aria-pressed="true">{ico_grid}<span>Grid</span></button>
@@ -119,7 +129,7 @@ rest = cut('<!-- 8 · Visit.', '</html>')
 rest = nav(rest)
 rest = rest.replace('<a href="#floor">Inventory</a>', '<a href="inventory.html">Inventory</a>')
 rest = re.sub(r'<script src="(spread|ig|rev)\.js\?v=\d+" defer></script>\n', '', rest)
-rest = rest.replace('<script src="motion.js', '<script src="srp.js?v=2" defer></script>\n<script src="motion.js')
+rest = rest.replace('<script src="motion.js', '<script src="srp.js?v=3" defer></script>\n<script src="motion.js')
 
 out = head + '\n' + top + main + rest + '\n'
 # every card opens our car page (tools/build_vdp.py writes data/car-pages.json); run build_vdp.py first

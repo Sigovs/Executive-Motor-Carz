@@ -265,6 +265,21 @@
     const val = (k) => (fields[k] ? fields[k].input.value : '');
     const kwIn = $('#skw', search);                                // v4 · keyword: every word must appear in the card's name, trim or facts
     const norm = (t) => t.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+    // v4 · Saved (inventory page): the cars saved on their own pages (vdp.js, localStorage by stock id). The switch shows
+    // only while one of them is on the floor; pressed, it is one more choice in the filter, so the count, the status and the
+    // empty state follow it as they follow the others.
+    const savedBtn = $('[data-saved-filter]');
+    let saved = [];
+    const paintSaved = () => {
+      let ids = [];
+      try { const a = JSON.parse(localStorage.getItem('emc-saved')); if (Array.isArray(a)) ids = a; } catch (e) { /* no storage: nothing saved */ }
+      saved = ids.filter((id) => cars.some((c) => c.dataset.id === id));      // a sold car drops out of the count
+      if (!savedBtn) return;
+      savedBtn.parentNode.hidden = saved.length === 0;
+      $('[data-saved-n]', savedBtn).textContent = saved.length;
+      if (!saved.length) savedBtn.setAttribute('aria-pressed', 'false');
+    };
+    const savedOn = () => !!savedBtn && savedBtn.getAttribute('aria-pressed') === 'true';
     cars.forEach((c) => { c._kw = ` ${norm(`${c.dataset.year} ${c.dataset.make} ${c.dataset.model} ${c.dataset.body} ${(c.querySelector('h3, .car__name') || c).textContent} ${c.textContent}`)} `; });
     const test = (c, sel, skip) => Object.entries(sel).every(([k, v]) => {
       if (!v || k === skip) return true;
@@ -274,9 +289,10 @@
       if (k === 'price') return Number(c.dataset.price) <= Number(v);
       if (k === 'year') return Number(c.dataset.year) >= Number(v);
       if (k === 'kw') return norm(v).split(' ').every((w) => c._kw.includes(` ${w}`));
+      if (k === 'saved') return saved.includes(c.dataset.id);
       return true;
     });
-    const current = () => ({ make: val('make'), model: val('model'), body: val('body'), price: val('price'), year: val('year'), kw: kwIn ? kwIn.value.trim() : '' });
+    const current = () => ({ make: val('make'), model: val('model'), body: val('body'), price: val('price'), year: val('year'), kw: kwIn ? kwIn.value.trim() : '', saved: savedOn() ? '1' : '' });
     const refresh = () => {
       const sel = current();
       // each list's counts: the cars that match every other choice plus this option
@@ -335,7 +351,9 @@
       }
       clears.forEach((b) => { b.hidden = !any; });
       refresh();
-      document.dispatchEvent(new CustomEvent('floor:filter'));     // for the motion layer: cards shown by a filter appear at rest
+      // for the motion layer (cards shown by a filter appear at rest) and the inventory count. The count travels with the
+      // event: under a view transition the cards change after this line, so counting them here would read the old floor.
+      document.dispatchEvent(new CustomEvent('floor:filter', { detail: { hits: any ? hits.length : cars.length } }));
     };
     cars.forEach((c) => { c.dataset.n0 = c.dataset.n; });
     Object.entries(fields).forEach(([k, f]) => f.input.addEventListener('input', () => {
@@ -352,6 +370,7 @@
     const clearAll = (focus) => {
       Object.values(fields).forEach((f) => f.set(''));
       if (kwIn) kwIn.value = '';
+      if (savedBtn) savedBtn.setAttribute('aria-pressed', 'false');
       apply(true);
       if (focus) fields.make.btn.focus();
     };
@@ -359,6 +378,16 @@
     if (kwIn) {                                                       // typing filters after a short pause (one transition, not one per key)
       let kt;
       kwIn.addEventListener('input', () => { clearTimeout(kt); kt = setTimeout(() => apply(true), 220); });
+    }
+    if (savedBtn) {
+      paintSaved();
+      savedBtn.addEventListener('click', () => { savedBtn.setAttribute('aria-pressed', String(!savedOn())); apply(true); });
+      window.addEventListener('storage', (e) => {                     // saved or removed on a car page in another tab
+        if (e.key !== 'emc-saved') return;
+        const was = savedOn();
+        paintSaved();
+        if (was) apply(false);
+      });
     }
     const chipBtn = $('.search__chip', search);
     if (chipBtn) chipBtn.addEventListener('click', () => { fields.body.set(''); apply(true); fields.make.btn.focus(); });
@@ -400,6 +429,7 @@
       });
       const kw = new URLSearchParams(location.search).get('searchstring');
       if (kw && kwIn) kwIn.value = kw;
+      if (savedBtn && got.has('saved') && saved.length) savedBtn.setAttribute('aria-pressed', 'true');   // from a car page's "Saved cars"
       apply(false);
     }
     refresh();

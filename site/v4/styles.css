@@ -1205,7 +1205,7 @@ html.js .fld__i--plain.is-enhanced { display: none; }
 .srp__bar { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: var(--s4) var(--s7); margin-top: var(--s7); }
 .srp__count { font-size: var(--fs-meta); color: var(--ink-2); font-variant-numeric: tabular-nums; padding-bottom: 14px; }
 .srp__count [data-shown] { color: var(--ink-1); font-weight: 600; }
-.srp__tools { display: flex; align-items: flex-end; gap: var(--s4); }
+.srp__tools { display: flex; align-items: flex-end; gap: var(--s4); margin-left: auto; }   /* wrapped under the count (768-1023), it keeps the right edge */
 .srp__sort { width: 240px; }
 .srp__sort .fld__i { background: var(--n-1); }
 .srp__sort .lb__list { left: auto; right: 0; min-width: 240px; }
@@ -1221,6 +1221,10 @@ html.js .fld__i--plain.is-enhanced { display: none; }
 .srp__vbtn[aria-pressed="true"] { color: var(--ink-1); background: rgb(var(--lite) / .08); }
 .srp__vbtn:focus-visible { outline: 2px solid var(--ink-1); outline-offset: -2px; }
 html:not(.js) .srp__bar { display: none; }
+/* Saved: a one-button switch in the layout switch's frame, there only once a car is saved; pressed, the mark fills red as on the car page */
+.srp__saved[hidden] { display: none; }
+.srp__saved .srp__vbtn { padding-inline: var(--s4) var(--s5); font-variant-numeric: tabular-nums; }
+.srp__saved .srp__vbtn[aria-pressed="true"] svg { fill: var(--red); }
 .srp .search__go[hidden] { display: none; }        /* the cards here are the result: no hand-off to another search */
 @media (min-width: 1280px) { .srp .search__row { grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(0, 1.6fr); } }
 @media (min-width: 1024px) and (max-width: 1279px) { .srp .search__kw { grid-column: 1 / -1; } }
@@ -1241,6 +1245,9 @@ html:not(.js) .srp__bar { display: none; }
   .srp__tools { flex-wrap: wrap; }
   .srp__view { width: 100%; }
   .srp__vbtn { flex: 1; justify-content: center; }      /* phones: one column either way; list adds the description */
+  .srp__sort { order: -1; }                              /* the sort full width on top; Saved and the layout switch share the row under it */
+  .srp__view.srp__saved { width: auto; }
+  .srp__saved:not([hidden]) ~ .srp__view { width: auto; flex: 1; }
 }
 
 /* the dealer's description: list view only, four lines, the full text on the car page */
@@ -1286,9 +1293,25 @@ html:not(.js) .srp__bar { display: none; }
 
 /* ================================================================================================ v4 · VDP (car-*.html)
    One car: every photo the dealer lists on the left, its price, key facts and the two actions at the right (sticky on
-   desktop); then the dealer's own words, the full equipment list (folded), all the facts, the Ask form, and three more
-   cars from the floor. Tokens, type and the card language are the homepage's. */
-.vdp__top { position: relative; overflow-x: clip; padding: calc(var(--hdr) + var(--s7)) 0 var(--s12); background: var(--n-1); }
+   desktop, all the way down the left column); under the photos the rest of the facts (Details, always open), the dealer's
+   own words and the full equipment list (folded); then the Ask form and three more cars from the floor. Tokens, type and
+   the card language are the homepage's. */
+.vdp__top { position: relative; isolation: isolate; overflow-x: clip; padding: calc(var(--hdr) + var(--s7)) 0 var(--sec); background: var(--n-1); }
+/* the room's light on the ground: the featured module's irregular glow (homepage, .feat__mod::before), quieter. Stacked
+   ellipses of the sign's red and a little white, off-centre so no regular shape reads; no blur filter (the gradients
+   already fade out inside the layer). Upper right, behind the price panel; the Gallery carries one low on the left.
+   Static, behind everything (z -1 in an isolated section), never under the pointer, clipped sideways by the section. */
+.vdp__top::before, .gp::before {
+  content: ''; position: absolute; z-index: -1; pointer-events: none;
+}
+.vdp__top::before {
+  top: 0; right: -8%; width: 64%; height: min(1100px, 70%);
+  background:
+    radial-gradient(ellipse 36% 30% at 66% 34%, rgb(var(--sign-glow) / .08), transparent 100%),
+    radial-gradient(ellipse 24% 34% at 50% 52%, rgb(var(--sign-glow) / .05), transparent 100%),
+    radial-gradient(ellipse 20% 16% at 78% 22%, rgb(var(--lite) / .03), transparent 100%),
+    radial-gradient(ellipse 18% 22% at 38% 30%, rgb(var(--sign-glow) / .035), transparent 100%);
+}
 .vdp__back { margin-bottom: var(--s5); font-size: var(--fs-meta); }
 .vdp__back .lnk { color: var(--ink-2); }
 .vdp__back .lnk:hover { color: var(--ink-1); }
@@ -1331,6 +1354,34 @@ html:not(.js) .gal__pos { display: none; }
 .gal__full:hover { background: rgb(10 9 9 / .85); }
 .gal__full:focus-visible { outline: 2px solid var(--ink-1); outline-offset: 2px; }
 .gal__full svg, .pv__x svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+/* Save and Share: on the photo, top right, in one row with the full-screen button and in its glass (top left is where
+   the dealer bakes its "Sale pending" ribbon into the first photo); the label in the buttons'
+   own type (sentence case, 600). Saved: the label says so and the mark fills with the brand red inside its outline. The copy status sits
+   beside them in the counter's pill. Phones: the icons alone (their names are on the buttons), so the car stays clear. */
+.gal__acts { position: absolute; top: var(--s4); right: var(--s4); z-index: 1; display: flex; align-items: center; gap: var(--s2); }
+.gal__acts .gal__full { position: static; }
+.gal__act {
+  display: inline-flex; align-items: center; gap: var(--s2); height: 44px; padding: 0 var(--s4) 0 var(--s3);
+  border: 0; border-radius: var(--r); background: rgb(var(--shade) / .62);
+  font: inherit; font-size: var(--fs-meta); font-weight: 600; line-height: 1; color: var(--ink-1); white-space: nowrap; cursor: pointer;
+  transition: background-color var(--m-dur-1, 160ms) var(--m-ease-ui, ease);
+}
+.gal__act:hover { background: rgb(var(--shade) / .85); }
+.gal__act:focus-visible, .gal__full:focus-visible { outline: 2px solid var(--ink-1); outline-offset: 2px; box-shadow: 0 0 0 6px rgb(var(--shade) / .6); }   /* the dark halo keeps the ring visible over a bright sky */
+.gal__act svg { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: fill var(--m-dur-1, 160ms) var(--m-ease-ui, ease); }
+.gal__act[aria-pressed="true"] svg { fill: var(--red); }      /* the ink outline stays: red alone falls to 1:1 on the pill over a white wall */
+.gal__on, .gal__act[aria-pressed="true"] .gal__off { display: none; }
+.gal__act[aria-pressed="true"] .gal__on { display: inline; }
+.gal__say { margin-right: var(--s1); padding: 4px var(--s3); border-radius: 999px; background: rgb(var(--shade) / .62); font-size: var(--fs-small); line-height: 1.45; color: var(--ink-1); white-space: nowrap; }
+.gal__say:empty { display: none; }
+html:not(.js) .gal__acts { display: none; }
+@media (max-width: 559px) {
+  .gal__act { width: 44px; padding: 0; justify-content: center; }
+  .gal__actT { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }   /* still part of the name */
+}
+/* the way back, and (once a car is saved) the way to the saved ones */
+.vdp__back { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0 var(--s6); }
+.vdp__back .vdp__saved[hidden] { display: none; }
 
 /* full screen: the photos on near-black, contained (never cropped); arrows and keys, a counter, a close button */
 .pv { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: rgb(8 7 7); color: var(--ink-1); overflow: hidden; }
@@ -1364,34 +1415,104 @@ html.pv-open { overflow: hidden; }
 .vdp__trim { margin-top: var(--s2); font-size: var(--fs-lead); color: var(--ink-2); }
 .vdp__price { margin-top: var(--s5); font-size: clamp(34px, 2.8vw, 44px); font-weight: 700; line-height: 1; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
 .vdp__key { margin-top: var(--s6); border-top: 1px solid var(--line-2); }
-.vdp__key div, .vdp__all div { display: flex; justify-content: space-between; gap: var(--s5); padding: var(--s3) 0; border-bottom: 1px solid var(--line-2); font-size: var(--fs-meta); line-height: 1.4; }
-.vdp__key dt, .vdp__all dt { flex: none; color: var(--ink-2); }
-.vdp__key dd, .vdp__all dd { text-align: right; color: var(--ink-1); font-variant-numeric: tabular-nums; }
+.vdp__key div { display: flex; justify-content: space-between; gap: var(--s5); padding: var(--s3) 0; border-bottom: 1px solid var(--line-2); font-size: var(--fs-meta); line-height: 1.4; }
+.vdp__key dt { flex: none; color: var(--ink-2); }
+.vdp__key dd { text-align: right; color: var(--ink-1); font-variant-numeric: tabular-nums; }
 .vdp__cfx { margin-top: var(--s5); }
 .vdp__cfx img { display: block; height: 24px; width: auto; }
 .vdp__acts { display: grid; gap: var(--s3); margin-top: var(--s6); }
 .vdp__acts .btn { width: 100%; }
 .vdp__fin { margin-top: var(--s5); font-size: var(--fs-meta); text-align: center; }
+/* short desktop screens (1280x720, 1366x768, 1440x800): the panel sticks at 104px and must end inside the window, so the
+   Ask and Call buttons stay in view for the whole read. Tighter rows and gaps; CARFAX and Financing share one row. */
+@media (min-width: 1180px) and (max-height: 900px) {
+  .vdp__panel { display: flex; flex-wrap: wrap; align-items: center; padding: var(--s6); }
+  .vdp__panel > * { flex: 0 0 100%; }
+  .vdp__panel > .vdp__badge { flex: 0 0 auto; margin-bottom: var(--s2); }
+  .vdp__price { margin-top: var(--s3); }
+  .vdp__key { margin-top: var(--s4); }
+  .vdp__key div { padding: var(--s2) 0; font-size: var(--fs-small); line-height: 1.3; }
+  .vdp__acts { margin-top: var(--s5); gap: var(--s2); }
+  .vdp__acts .btn { min-height: var(--s9); }
+  .vdp__panel > .vdp__cfx, .vdp__panel > .vdp__fin { order: 1; margin-top: var(--s3); }
+  .vdp__panel > .vdp__cfx { flex: 0 0 auto; }
+  .vdp__panel > .vdp__fin { flex: 1 1 auto; text-align: right; }
+}
 
-/* the dealer's words, the equipment, all the facts */
-.vdp__body { padding: 0 0 var(--sec); background: var(--n-1); }
-.vdp__cols { display: grid; grid-template-columns: minmax(0, 1fr) clamp(340px, 28vw, 440px); gap: var(--s9) var(--s9); align-items: start; padding-top: var(--s11); border-top: 1px solid var(--line-2); }
+/* under the photos: Details (the facts the panel does not carry: two columns of label over value, no boxes), the
+   dealer's words, the equipment. Desktop: the left column, with the panel riding beside it. */
+@media (min-width: 1180px) {
+  .gal { grid-column: 1; grid-row: 1; }
+  .vdp__panel { grid-column: 2; grid-row: 1 / span 2; }
+  .vdp__main { grid-column: 1; grid-row: 2; }
+}
+.vdp__main { min-width: 0; padding-top: var(--s7); }
+.vdp__sec + .vdp__sec { margin-top: var(--s10); }
 .vdp__h2 { font-size: clamp(24px, 1.9vw, 30px); font-weight: 700; line-height: 1.15; letter-spacing: -.015em; }
+/* a heading stays on the page ground; what it heads sits on a plate. The plate is the price panel's surface family one
+   step quieter (the panel's body tone, flat; the decorative edge; no top light), so the panel stays the one lit box. */
+.vdp__plate { margin-top: var(--s5); padding: var(--s7); background: var(--n-2); border: 1px solid var(--line-1); border-radius: var(--r); }
+/* Details: two columns of label over value, a hairline between rows; an odd last fact (the VIN) takes the whole row */
+.vdp__det { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s5) var(--s9); }
+.vdp__det div { padding-top: var(--s5); border-top: 1px solid var(--line-1); }
+.vdp__det div:nth-child(-n+2) { padding-top: 0; border-top: 0; }
+.vdp__det div:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.vdp__det dt { font-size: var(--fs-small); font-weight: 600; line-height: 1.3; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-2); }
+.vdp__det dd { margin-top: var(--s2); font-size: var(--fs-body); line-height: 1.4; color: var(--ink-1); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.vdp__u { margin-left: .35em; font-size: var(--fs-meta); color: var(--ink-2); }
+@media (max-width: 559px) {
+  .vdp__det { grid-template-columns: minmax(0, 1fr); }
+  .vdp__det div:nth-child(2) { padding-top: var(--s5); border-top: 1px solid var(--line-1); }
+}
+/* the dealer's words: its opening line (the car's name) as the lead, then the text at a reading measure */
 .vdp__desc p { max-width: 68ch; margin-top: var(--s3); font-size: var(--fs-ui); line-height: 1.65; color: var(--ink-2); }
-.vdp__desc .vdp__h2 + p { margin-top: var(--s5); color: var(--ink-1); font-weight: 600; }
-.vdp__all { margin-top: var(--s5); border-top: 1px solid var(--line-2); }
-.vdp__all dd { overflow-wrap: anywhere; }
-.eq { margin-top: var(--s11); border-top: 1px solid var(--line-2); border-bottom: 1px solid var(--line-2); }
-.eq__sum { display: flex; align-items: center; gap: var(--s4); min-height: 72px; cursor: pointer; list-style: none; }
+.vdp__desc p:first-child { margin-top: 0; }
+.vdp__desc .vdp__lead { font-size: var(--fs-lead); font-weight: 600; line-height: 1.35; letter-spacing: -.01em; color: var(--ink-1); }
+.vdp__desc .vdp__lead + p { margin-top: var(--s4); }
+/* the equipment: the plate's top row opens it (the count, then Show / Hide); the list opens inside the same plate */
+.eq.vdp__plate { padding: 0; }
+.eq__sum { display: flex; align-items: center; gap: var(--s3); min-height: 64px; padding: 0 var(--s7); cursor: pointer; list-style: none; }
 .eq__sum::-webkit-details-marker { display: none; }
-.eq__sum:focus-visible { outline: 2px solid var(--ink-1); outline-offset: 4px; }
-.eq__n { font-size: var(--fs-meta); color: var(--ink-2); }
-.eq__chev { width: 22px; height: 22px; margin-left: auto; fill: none; stroke: var(--ink-1); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: transform var(--m-dur-2, 240ms) var(--m-ease-ui, ease); }
+.eq__sum:focus-visible { outline: 2px solid var(--ink-1); outline-offset: 2px; border-radius: var(--r); }
+.eq__n { font-size: var(--fs-ui); font-weight: 600; color: var(--ink-1); font-variant-numeric: tabular-nums; }
+.eq__t { margin-left: auto; font-size: var(--fs-meta); font-weight: 600; color: var(--ink-2); transition: color var(--m-dur-1, 160ms) var(--m-ease-ui, ease); }
+.eq__sum:hover .eq__t { color: var(--ink-1); }
+.eq__on, .eq[open] .eq__off { display: none; }
+.eq[open] .eq__on { display: inline; }
+.eq__chev { flex: none; width: 22px; height: 22px; fill: none; stroke: var(--ink-1); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: transform var(--m-dur-2, 240ms) var(--m-ease-ui, ease); }
 .eq[open] .eq__chev { transform: rotate(180deg); }
-.eq__body { padding: var(--s2) 0 var(--s8); columns: 2; column-gap: var(--s9); }
-.eq__cat { break-inside: avoid; margin-bottom: var(--s7); }
+.eq[open] .eq__sum { border-bottom: 1px solid var(--line-1); }
+.eq__body { padding: var(--s6) var(--s7) var(--s1); columns: 2; column-gap: var(--s9); }
+.eq__cat { break-inside: avoid; margin-bottom: var(--s6); }
 .eq__h { font-size: var(--fs-meta); font-weight: 600; letter-spacing: .02em; color: var(--ink-1); margin-bottom: var(--s3); }
 .eq__list li { padding: 5px 0; font-size: var(--fs-meta); line-height: 1.45; color: var(--ink-2); }
+/* Gallery (GCM's live VDP): its own full-width section after the photos/panel block. The heading row is the floor's
+   (kicker + section heading left, the line button right, on the grid's right edge); whole rows of four 4:3 tiles, each
+   opening the viewer at its photo; phones 2 across. */
+.gp { position: relative; isolation: isolate; overflow-x: clip; padding: 0 0 var(--sec); background: var(--n-1); }
+.gp::before {
+  bottom: 0; left: -10%; width: 62%; height: 100%;
+  background:
+    radial-gradient(ellipse 34% 32% at 32% 64%, rgb(var(--sign-glow) / .07), transparent 100%),
+    radial-gradient(ellipse 22% 28% at 52% 54%, rgb(var(--sign-glow) / .045), transparent 100%),
+    radial-gradient(ellipse 18% 14% at 22% 44%, rgb(var(--lite) / .03), transparent 100%);
+}
+@media (max-width: 767px) {           /* phones: the same light over a wider box, so the ovals are not shrunk to spots */
+  .vdp__top::before { right: -30%; width: 130%; height: min(900px, 60%); }
+  .gp::before { left: -30%; width: 130%; }
+}
+.gp__kick { margin-bottom: var(--s3); font-size: var(--fs-meta); font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--red-ink); }   /* the about section's label */
+.gp__grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s2); margin-top: var(--s8); }
+.gp__t { display: block; width: 100%; aspect-ratio: 4 / 3; padding: 0; border: 0; border-radius: var(--r); overflow: hidden; background: var(--n-3); cursor: zoom-in; }
+.gp__t img { width: 100%; height: 100%; object-fit: cover; transition: transform var(--m-dur-fade, 700ms) var(--m-ease-out, ease-out); }
+.gp__t:hover img { transform: scale(1.04); }
+.gp__t:focus-visible { outline: 2px solid var(--ink-1); outline-offset: 2px; }
+html:not(.js) .gp { display: none; }      /* without scripts the photo track and its strip already carry every photo */
+@media (max-width: 767px) {
+  .gp__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: var(--s6); }
+  .gp__all { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) { .gp__t:hover img { transform: none; } }
 
 /* ask */
 .ask { position: relative; padding: var(--sec) 0; background: var(--n-2); border-top: 1px solid var(--line-2); }
@@ -1410,20 +1531,22 @@ html.pv-open { overflow: hidden; }
 .vdp__more { border-top: 0; }
 
 @media (max-width: 1179px) {
-  .vdp__grid, .vdp__cols { grid-template-columns: minmax(0, 1fr); }
+  .vdp__grid { grid-template-columns: minmax(0, 1fr); }
   .vdp__panel { position: static; }
-  .vdp__side { order: -1; }
 }
 @media (max-width: 767px) {
-  .vdp__top { padding-top: calc(var(--hdr) + var(--s5)); padding-bottom: var(--s10); }
+  .vdp__top { padding-top: calc(var(--hdr) + var(--s5)); }
   .vdp__top .wrap { padding-inline: 0; }
-  .vdp__back, .vdp__panel, .gal__thumbs { margin-inline: var(--pad); }
+  .vdp__back, .vdp__panel, .gal__thumbs, .vdp__main { margin-inline: var(--pad); }
   .gal__view { border-radius: 0; }
   .gal__btn { display: none; }                       /* phones swipe */
   .gal__t { width: 76px; }
   .vdp__panel { margin-top: var(--s5); padding: var(--s6) var(--s5); }
   .vdp__grid { gap: 0; }
-  .eq__body { columns: 1; }
+  .eq__body { columns: 1; padding-inline: var(--s5); }
+  .vdp__plate { padding: var(--s5); }
+  .eq__sum { padding: 0 var(--s5); }
+  .vdp__main { padding-top: var(--s10); }               /* the grid has no gap on phones: the space from the panel is here */
   .ask__grid, .ask__two { grid-template-columns: minmax(0, 1fr); }
   .ask__go { justify-self: stretch; }
 }

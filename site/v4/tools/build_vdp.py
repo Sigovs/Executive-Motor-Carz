@@ -43,6 +43,7 @@ for c in inv['cars']:
                      make=re.search(r'data-make="([^"]*)"', li).group(1), body=re.search(r'data-body="([^"]*)"', li).group(1),
                      file=f"car-{slug(name)}-{cid}.html", **vdp['cars'][cid]))
 by_id = {c['cid']: c for c in cars}
+FLOOR = ' '.join(c['cid'] for c in cars)     # the cars on the floor: a saved car that has sold is not counted (vdp.js)
 
 
 def relink(s):
@@ -68,10 +69,26 @@ def nav(s):
 top = nav(top)
 rest = nav(cut('<!-- 8 · Visit.', '</html>'))
 rest = re.sub(r'<script src="(spread|ig|rev)\.js\?v=\d+" defer></script>\n', '', rest)
-rest = rest.replace('<script src="motion.js', '<script src="vdp.js?v=3" defer></script>\n<script src="motion.js')
+rest = rest.replace('<script src="motion.js', '<script src="vdp.js?v=6" defer></script>\n<script src="motion.js')
 
 FIRST, LAZY, CUR = ' fetchpriority="high"', ' loading="lazy"', ' aria-current="true"'
+# Save and Share (ported from the approved Gold Coast build): stroke icons drawn on the gallery's 24 grid
+ICO_SAVE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 4h11v16L12 16l-5.5 4z"/></svg>'
+ICO_SHARE = ('<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="17.5" cy="5.5" r="2.5"/><circle cx="6.5" cy="12" r="2.5"/>'
+             '<circle cx="17.5" cy="18.5" r="2.5"/><path d="m8.7 10.7 6.6-3.9M8.7 13.3l6.6 3.9"/></svg>')
 SPEC_KEYS = ['Mileage', 'Exterior', 'Interior', 'Engine', 'Transmission', 'Drivetrain']
+# Details (under the gallery, above the description; the Gold Coast order): the dealer's facts the panel does not carry,
+# in this order, each only where the dealer lists it. Location is always the dealership itself, so it is left out.
+DETAIL_KEYS = [('City / Hwy', 'Fuel economy'), ('Title', 'Title'), ('Stock', 'Stock #'), ('VIN', 'VIN')]  # Warranty out (Alex)
+
+
+def detail(k, v):
+    if k == 'City / Hwy':
+        m = re.fullmatch(r'(\d+) / (\d+)', v.strip())
+        if m:
+            return f'{m.group(1)} / {m.group(2)} mpg <span class="vdp__u">city / highway</span>'
+        return esc(v)
+    return esc(v)
 
 
 def photos(c):
@@ -81,11 +98,12 @@ def photos(c):
 
 
 def more(c):
-    """three others: the same make first, then the nearest in price"""
+    """four others, the same make first, then the nearest in price. Four, as on the homepage: the row is four across from
+    1800px and three below (the styles hide data-n="4" there), so it is always full, never three cards and a hole."""
     rest_ = [o for o in cars if o['cid'] != c['cid']]
     same = [o for o in rest_ if o['make'] == c['make']]
     near = sorted([o for o in rest_ if o not in same], key=lambda o: abs(o['price'] - c['price']))
-    pick = (same + near)[:3]
+    pick = (same + near)[:4]
     out = []
     for n, o in enumerate(pick, 1):
         li = re.sub(r'data-n="\d+"', f'data-n="{n}"', o['li'], count=1)
@@ -93,7 +111,7 @@ def more(c):
         li = re.sub(r' style="view-transition-name:[^"]*"', '', li)
         out.append(li)
     title = f'More from {c["make"]}' if same else 'More on the floor'
-    if same and len(same) < 3:
+    if same and len(same) < 4:                 # the title holds for all four (they all show from 1800px)
         title = 'More on the floor'
     return title, ''.join(out)
 
@@ -103,6 +121,7 @@ def page(c):
     ph = photos(c)
     n = len(ph)
     alt = f'{c["name"]} {c["trim"]}'.strip()
+    share_t = alt                     # the shared title: "2022 BMW M5 CS · Executive Motor Carz"
     slides = ''.join(
         f'<li class="gal__s" id="p{i + 1}"><img src="{lo if i else hi}" srcset="{lo} 640w, {hi} 2048w" '
         f'sizes="(min-width: 1180px) 62vw, 100vw" alt="{esc(alt)}, photo {i + 1} of {n}" width="2048" height="1536" '
@@ -112,10 +131,21 @@ def page(c):
         f'<li><a class="gal__t" href="#p{i + 1}" data-i="{i}"{CUR if i == 0 else ""}>'
         f'<img src="{lo}" alt="" width="160" height="120" loading="lazy" decoding="async"><span class="sr">Photo {i + 1}</span></a></li>'
         for i, (lo, hi) in enumerate(ph))
+    # Gallery (GCM's live VDP): its own full-width section after the photos/panel block. Whole rows of four only (ten
+    # photos: 8 tiles, two full rows; phones 2 x 4), each opening the viewer at its photo; "View all photos" opens all ten.
+    gn = n - n % 4 if n >= 4 else n
+    gtiles = ''.join(
+        f'<li><button class="gp__t" type="button" data-pv="{i}" aria-label="Photo {i + 1} of {n}, open full screen">'
+        f'<img src="{lo}" srcset="{lo} 640w, {hi} 2048w" sizes="(min-width: 768px) 25vw, 50vw" alt="" width="640" height="480" '
+        f'loading="lazy" decoding="async"></button></li>'
+        for i, (lo, hi) in enumerate(ph[:gn]))
     keyrows = ''.join(f'<div><dt>{k}</dt><dd>{esc(spec[k] + (" mi" if k == "Mileage" else ""))}</dd></div>' for k in SPEC_KEYS if spec.get(k))
-    allrows = ''.join(f'<div><dt>{esc(k)}</dt><dd>{esc(v + (" mi" if k == "Mileage" else "") + (" mpg" if k == "City / Hwy" else ""))}</dd></div>'
-                      for k, v in c['specs'] if k not in ['Location'] + SPEC_KEYS)   # the panel already carries the key six
-    paras = ''.join(f'<p>{esc(p)}</p>' for p in c['desc'].split('\n') if p.strip())
+    detrows = ''.join(f'<div><dt>{lab}</dt><dd>{detail(k, spec[k])}</dd></div>'
+                      for k, lab in DETAIL_KEYS if (spec.get(k) or '').strip())   # the panel already carries the key six
+    ps = [p for p in c['desc'].split('\n') if p.strip()]
+    # the dealer's opening line is usually the car's name ("2022 BMW M5 CS!"): set as the plate's lead. A first
+    # paragraph that is real text (one car opens with 341 characters) stays text.
+    paras = ''.join(f'<p{" class=\"vdp__lead\"" if i == 0 and len(p) <= 80 else ""}>{esc(p)}</p>' for i, p in enumerate(ps))
     eq_n = sum(len(g[1]) for _, gs in c['equipment'] for g in gs)
     eq = ''
     for cat, groups in c['equipment']:
@@ -137,15 +167,25 @@ def page(c):
   <!-- VDP · {esc(c["name"])}. Every photo the dealer lists, the facts it publishes, one way to act. Built by tools/build_vdp.py. -->
   <section class="vdp__top" aria-labelledby="car-h">
     <div class="wrap">
-      <p class="vdp__back"><a class="lnk" href="inventory.html"><span aria-hidden="true">←</span> All cars on the floor</a></p>
+      <!-- the saved cars are one link away from any car page: inventory.html?saved opens the floor on them (vdp.js shows it) -->
+      <div class="vdp__back"><a class="lnk" href="inventory.html"><span aria-hidden="true">←</span> All cars on the floor</a><a class="lnk vdp__saved" href="inventory.html?saved" data-saved-link data-floor="{FLOOR}" hidden><span>Saved cars (<span data-saved-n>0</span>)</span> <span aria-hidden="true">→</span></a></div>
       <div class="vdp__grid">
         <div class="gal" data-gal>
           <div class="gal__view">
             <ul class="gal__track" tabindex="0" aria-label="Photos of the {esc(alt)}, {n} photos. Use the arrow keys to move.">{slides}</ul>
+            <!-- the photo's controls, top right in one row: Save (kept in this browser by the dealer's stock id; inventory.html
+                 filters on it), Share (the system sheet, or the address copied), full screen. The copy status opens to their
+                 left. Top right, because the dealer bakes ribbons ("Sale pending") into the first photo's top left corner.
+                 Before the arrows, so the keys follow the eye. Shown by vdp.js; without scripts, not at all. -->
+            <div class="gal__acts">
+              <p class="gal__say" role="status" aria-live="polite"></p>
+              <button class="gal__act" type="button" data-save="{c["cid"]}" aria-pressed="false">{ICO_SAVE}<span class="gal__actT"><span class="gal__off">Save</span><span class="gal__on">Saved</span></span><span class="sr"> the {esc(share_t)}</span></button>
+              <button class="gal__act" type="button" data-share="{c["file"]}" data-title="{esc(share_t)} · Executive Motor Carz">{ICO_SHARE}<span class="gal__actT">Share</span><span class="sr"> the {esc(share_t)}</span></button>
+              <button class="gal__full" type="button" hidden><span class="sr">View photos full screen</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+            </div>
             <button class="gal__btn gal__btn--prev" type="button" hidden><span class="sr">Previous photo</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>
             <button class="gal__btn gal__btn--next" type="button" hidden><span class="sr">Next photo</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
             <p class="gal__pos" aria-hidden="true"><span data-pos>1</span> / {n}</p>
-            <button class="gal__full" type="button" hidden><span class="sr">View photos full screen</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
           </div>
           <ul class="gal__thumbs" aria-label="All photos">{thumbs}</ul>
         </div>
@@ -169,23 +209,31 @@ def page(c):
           </div>
           <p class="vdp__fin"><a class="lnk lnk--d" href="./#financing">Financing options <span aria-hidden="true">→</span></a></p>
         </aside>
+        <!-- under the gallery, beside the panel (which stays in view down the column): the facts, the dealer's own
+             words, then the full equipment list (folded). The panel comes first on tablets and phones. -->
+        <div class="vdp__main">
+          {f'<section class="vdp__sec" aria-labelledby="det-h"><h2 class="vdp__h2" id="det-h">Details</h2><dl class="vdp__plate vdp__det">{detrows}</dl></section>' if detrows else ''}
+          {f'<section class="vdp__sec" aria-labelledby="desc-h"><h2 class="vdp__h2" id="desc-h">About this car</h2><div class="vdp__plate vdp__desc">{paras}</div></section>' if paras else ''}
+          {f"""<section class="vdp__sec" aria-labelledby="eq-h"><h2 class="vdp__h2" id="eq-h">Installed equipment</h2>
+            <details class="vdp__plate eq">
+              <summary class="eq__sum"><span class="eq__n">{eq_n} items</span><span class="eq__t"><span class="eq__off">Show the list</span><span class="eq__on">Hide the list</span></span><svg class="eq__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+              <div class="eq__body">{eq}</div>
+            </details>
+          </section>""" if eq else ''}
+        </div>
       </div>
     </div>
   </section>
 
-  <section class="vdp__body" aria-label="Details">
-    <div class="wrap vdp__cols">
-      <div class="vdp__main">
-        {f'<div class="vdp__desc"><h2 class="vdp__h2">About this car</h2>{paras}</div>' if paras else ''}
-        {f"""<details class="eq">
-          <summary class="eq__sum"><span class="vdp__h2">Installed equipment</span><span class="eq__n">{eq_n} items</span><svg class="eq__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
-          <div class="eq__body">{eq}</div>
-        </details>""" if eq else ''}
+  <!-- Gallery: the photos as whole rows of four, full width; each opens the full-screen viewer at its photo, the button opens
+       all of them. Without scripts the section is hidden: the photo track above already carries every photo. -->
+  <section class="gp" aria-labelledby="gp-h">
+    <div class="wrap">
+      <div class="floor__head gp__head">
+        <div><p class="gp__kick">{n} photos</p><h2 class="h2" id="gp-h">Gallery</h2></div>
+        <button class="btn btn--line gp__all" type="button" data-pv="0">View all photos <span aria-hidden="true">→</span></button>
       </div>
-      <div class="vdp__side">
-        <h2 class="vdp__h2">More details</h2>
-        <dl class="vdp__all">{allrows}</dl>
-      </div>
+      <ul class="gp__grid">{gtiles}</ul>
     </div>
   </section>
 
