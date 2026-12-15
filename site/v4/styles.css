@@ -233,13 +233,15 @@ img.rev__g { display: inline-block; width: 18px; height: 18px; vertical-align: -
 .hero__scrim {
   position: absolute; inset: 0; pointer-events: none;
   background:
-    radial-gradient(75% 95% at 10% 46%, rgb(var(--shade) / .62), rgb(var(--shade) / .32) 45%, transparent 75%),   /* glyph p5 7-12 (measured), not 13-19 */
-    linear-gradient(180deg, rgb(var(--shade) / .45), transparent 18%);
+    linear-gradient(90deg, rgb(var(--shade) / .78) 0%, rgb(var(--shade) / .62) 32%, rgb(var(--shade) / .22) 56%, transparent 72%),   /* the client's room (IMG_6271) is lit bright: the copy column gets its own dark field */
+    radial-gradient(75% 95% at 10% 46%, rgb(var(--shade) / .4), transparent 70%),
+    linear-gradient(180deg, rgb(var(--shade) / .5), transparent 18%),
+    linear-gradient(0deg, rgb(var(--shade) / .35), transparent 30%);
 }
 /* the neon sign emits light: a red bloom on the photo at the sign, screen-blended, under the scrim, clear of the cars */
 .hero__media::after {
   content: ''; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen;
-  background: radial-gradient(ellipse var(--bloom-w, 34%) var(--bloom-h, 24%) at var(--bloom-x, 90%) var(--bloom-y, 17%), rgb(var(--sign-glow) / .2), transparent 70%);
+  background: radial-gradient(ellipse var(--bloom-w, 34%) var(--bloom-h, 24%) at var(--bloom-x, 50%) var(--bloom-y, 17%), rgb(var(--sign-glow) / .2), transparent 70%);
 }
 /* portrait: the sign sits top-left over the S 580 (measured: x 6-70%, y 10-19% of the photo at 390; x 8-48% at 768) */
 @media (orientation: portrait) and (max-width: 1100px) { .hero__media { --bloom-x: 38%; --bloom-y: 14%; --bloom-w: 50%; --bloom-h: 12%; } }
