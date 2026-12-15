@@ -1079,7 +1079,11 @@ html.js .fld__i--plain.is-enhanced { display: none; }
 .map__attr a { color: var(--ink-1); }
 .map__wrap { position: absolute; inset: 0; z-index: 4; display: flex; align-items: center; pointer-events: none; }
 /* the card and the client's photo side by side, one height (round 2: compact) */
-.map__pair { display: flex; align-items: stretch; gap: var(--s2); pointer-events: auto; }
+.map__pair { display: flex; align-items: stretch; gap: 0; pointer-events: auto; }
+@media (min-width: 1024px) {   /* one object: the card and the photo share an edge, square where they meet */
+  .map__pair .map__card { border-top-right-radius: 0; border-bottom-right-radius: 0; border-right: 0; }
+  .map__pair .map__photo { border-top-left-radius: 0; border-bottom-left-radius: 0; }
+}
 .map__photo { flex: none; aspect-ratio: 1125 / 1393; margin: 0; overflow: hidden; border: 1px solid var(--line-2); border-radius: var(--r); background: var(--n-2); box-shadow: 0 24px 60px -24px rgb(0 0 0 / .7); }
 .map__photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .map__card {
@@ -1090,7 +1094,7 @@ html.js .fld__i--plain.is-enhanced { display: none; }
 .visit__list div { padding: var(--s2) 0; border-top: 1px solid var(--line-2); }
 .visit__list div:first-child { border-top: 0; padding-top: 0; }
 .visit__list dt { font-size: var(--fs-meta); color: var(--ink-2); font-weight: 500; }
-.visit__list dd { margin-top: 2px; font-size: 18px; font-weight: 600; line-height: 1.3; letter-spacing: -.01em; overflow-wrap: anywhere; }
+.visit__list dd { margin-top: 2px; font-size: 16px; font-weight: 600; line-height: 1.3; letter-spacing: -.01em; overflow-wrap: anywhere; }
 .visit__list dd a { text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; }
 .visit__list dd a:hover { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
 @media (max-width: 1023px) {
