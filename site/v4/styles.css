@@ -1047,7 +1047,7 @@ html.js .fld__i--plain.is-enhanced { display: none; }
 /* the map band: edge to edge; the card with address, phone and directions sits over it from 1024 up */
 .map { --mx: 0px; position: relative; background: var(--n-2); }
 @media (min-width: 1024px) { .map { --mx: 12vw; } }       /* the pin sits right of centre, clear of the card */
-.map__view { position: relative; height: clamp(380px, 28vw, 520px); overflow: hidden; isolation: isolate; }
+.map__view { position: relative; height: clamp(440px, 32vw, 560px); overflow: hidden; isolation: isolate; }
 .map__poster, .map__frame { position: absolute; top: 50%; left: calc(50% + var(--mx)); transform: translate(-50%, -50%); border: 0; }
 .map__poster { width: 3328px; max-width: none; height: 560px; }   /* fills 2560 plus the pin offset */
 .map__frame { width: calc(100% + 2 * var(--mx)); height: 100%; opacity: 0; transition: opacity 400ms linear; }
@@ -1078,25 +1078,34 @@ html.js .fld__i--plain.is-enhanced { display: none; }
 }
 .map__attr a { color: var(--ink-1); }
 .map__wrap { position: absolute; inset: 0; z-index: 4; display: flex; align-items: center; pointer-events: none; }
+/* the card and the client's photo side by side, one height (round 2: compact) */
+.map__pair { display: flex; align-items: stretch; gap: var(--s2); pointer-events: auto; }
+.map__photo { flex: none; aspect-ratio: 1125 / 1393; margin: 0; overflow: hidden; border: 1px solid var(--line-2); border-radius: var(--r); background: var(--n-2); box-shadow: 0 24px 60px -24px rgb(0 0 0 / .7); }
+.map__photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .map__card {
-  pointer-events: auto; width: 400px; padding: var(--s7); display: grid; gap: var(--s6); justify-items: start;
+  pointer-events: auto; width: 320px; padding: var(--s5) var(--s6); display: grid; gap: var(--s3); justify-items: start; align-content: space-between;
   position: relative; background: var(--surf); border: 1px solid var(--line-2); border-radius: var(--r); box-shadow: var(--surf-hi), 0 24px 60px -24px rgb(0 0 0 / .7);
 }
 .visit__list { display: grid; gap: 0; width: 100%; }
-.visit__list div { padding: var(--s3) 0; border-top: 1px solid var(--line-2); }
+.visit__list div { padding: var(--s2) 0; border-top: 1px solid var(--line-2); }
 .visit__list div:first-child { border-top: 0; padding-top: 0; }
 .visit__list dt { font-size: var(--fs-meta); color: var(--ink-2); font-weight: 500; }
-.visit__list dd { margin-top: 2px; font-size: 20px; font-weight: 600; line-height: 1.3; letter-spacing: -.01em; overflow-wrap: anywhere; }
+.visit__list dd { margin-top: 2px; font-size: 18px; font-weight: 600; line-height: 1.3; letter-spacing: -.01em; overflow-wrap: anywhere; }
 .visit__list dd a { text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; }
 .visit__list dd a:hover { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
 @media (max-width: 1023px) {
   .map__view { height: clamp(320px, 50vw, 400px); }
   .map__wrap { position: static; display: block; padding-top: var(--s9); padding-bottom: var(--s9); background: none; }
   .map__card { width: auto; padding: 0; background: none; border: 0; box-shadow: none; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
+  .map__pair { display: grid; grid-template-columns: minmax(0, 1fr) 240px; gap: var(--s7); align-items: start; }
+  .map__photo { width: 100%; box-shadow: none; }
 }
 @media (max-width: 767px) {
   .map__card { grid-template-columns: minmax(0, 1fr); }
   .map__go { width: 100%; }
+  .map__pair { grid-template-columns: minmax(0, 1fr); gap: var(--s7); }
+  .map__photo { aspect-ratio: 4 / 3; }
+  .map__photo img { object-position: 50% 60%; }
 }
 
 .ftr {
