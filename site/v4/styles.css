@@ -267,18 +267,18 @@ img.rev__g { display: inline-block; width: 18px; height: 18px; vertical-align: -
   .hero .ctas { margin-top: var(--s5); }      /* the buttons stay stacked (column, from the rule above): side by side, the second sat on the yellow car once the copy was centred */
 }
 
-/* portrait (phones and tablets): the listed S 580 under the sign. The photo runs most of the screen and fades into the
+/* portrait (phones and tablets): the client's red G-wagon head-on in the aisle (IMG_6443, its own 3:4 crop). The photo runs most of the screen and fades into the
    type, so the screen reads as one picture rather than a photo above a black band. */
 @media (orientation: portrait) and (max-width: 1100px) {
   .hero__media { inset: 0 0 auto 0; height: 80%; }
-  .hero__media img { position: absolute; inset: 0; object-position: 58% 30%; }
+  .hero__media img { position: absolute; inset: 0; object-position: 50% 0%; }
   /* the scrim stops at .86 under the copy, so the room survives behind the type; the photo itself dissolves into the ground */
   .hero__scrim { background: linear-gradient(180deg, rgb(var(--shade) / .35) 0%, rgb(var(--shade) / 0) 14%, rgb(var(--shade) / 0) 24%, rgb(var(--shade) / .6) 40%, rgb(var(--shade) / .8) 58%, rgb(var(--shade) / .86) 72%, var(--n-1) 96%); }
   .hero__media { -webkit-mask-image: linear-gradient(180deg, #000 62%, transparent 100%); mask-image: linear-gradient(180deg, #000 62%, transparent 100%); }
   .hero__in { align-items: end; padding-bottom: var(--s9); }
 }
 @media (orientation: portrait) and (max-width: 767px) {
-  .hero__media img { object-position: 36% 30%; }      /* the whole sign, the windscreen and the front wheel */
+  .hero__media img { object-position: 50% 0%; }      /* the G-wagon's face centred, the aisle above it */
 }
 @media (max-width: 559px) {
   .hero__lead { margin-top: var(--s4); }
@@ -824,7 +824,7 @@ html.js .fld__i--plain.is-enhanced { display: none; }
 .vb { --stage: max(560px, 100svh); --hold: 28svh; position: relative; height: calc(2 * var(--stage) + var(--hold)); border-top: 1px solid var(--line-2); }   /* flush under Sell: one hairline, no gap */
 .vb__stage { position: sticky; top: 0; height: var(--stage); overflow: hidden; background: var(--n-1); isolation: isolate; }
 .vb__poster, .vb__poster img, .vb__video { position: absolute; inset: 0; width: 100%; height: 100%; }
-.vb__poster img, .vb__video { object-fit: cover; object-position: 60% 0%; }
+.vb__poster img, .vb__video { object-fit: cover; object-position: 60% 80%; }   /* wide screens crop the 16:10 loop top and bottom: the crop comes off the top so the RS keeps floor under it */
 .vb__video { opacity: 0; transition: opacity 600ms linear; }
 .vb__video.is-on { opacity: 1; }
 .vb__scrim {
@@ -852,6 +852,9 @@ html.js .fld__i--plain.is-enhanced { display: none; }
   .vb__poster img, .vb__video { object-position: 50% 40%; }
   .vb__scrim { background: linear-gradient(180deg, rgb(var(--shade) / .35) 0%, rgb(var(--shade) / .2) 30%, rgb(var(--shade) / .82) 58%, rgb(var(--shade) / .94) 100%); }
   .vb__in { align-items: flex-end; padding-bottom: calc(var(--s7) + 44px + var(--s6)); }
+}
+@media (orientation: portrait) and (max-width: 767px) {
+  .vb__poster img, .vb__video { object-position: 80% 0%; }   /* phones: the tall loop is the RS's face; keep the whole headlight in frame */
 }
 /* portrait tablets get the wide loop (main.js), cropped to keep the sign and the car's face in frame */
 @media (orientation: portrait) and (min-width: 768px) and (max-width: 1100px) {
@@ -951,7 +954,7 @@ html.js .fld__i--plain.is-enhanced { display: none; }
    ink); the room photo sits far back, dimmed. Scripts off or reduced motion: the statement is simply in full ink. */
 .about { display: grid; align-items: center; background: var(--n-1); overflow: clip; isolation: isolate; border-top: 1px solid var(--line-2); }
 .about__bg, .about__bg img { position: absolute; inset: 0; width: 100%; height: 100%; }
-.about__bg img { object-fit: cover; object-position: 60% 22%; opacity: .6; }
+.about__bg img { object-fit: cover; object-position: 50% 62%; opacity: .7; }   /* the client's IMG_6569 whole: the sign and the full row of cars */
 .about__bg::after {
   content: ''; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen;
   background: radial-gradient(ellipse var(--bloom-w, 26%) var(--bloom-h, 30%) at var(--bloom-x, 60%) var(--bloom-y, 22%), rgb(var(--sign-glow) / .18), transparent 70%);

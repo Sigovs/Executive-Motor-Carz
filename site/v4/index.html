@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100,400..800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=104">
+<link rel="stylesheet" href="styles.css?v=112">
 <link rel="stylesheet" href="motion.css?v=91">
 <script>
 /* js on. The hero entrance hides its text from the very first paint (no flash of final text, then a jump) only when
@@ -82,7 +82,7 @@
        same sign. Both are the dealer's own photographs (PROVENANCE.md). -->
   <section class="hero" aria-labelledby="hero-h">
     <picture class="hero__media">
-      <source media="(orientation: portrait) and (max-width: 1100px)" srcset="img/hero-cand-s580-1440.webp 1440w, img/hero-cand-s580-2048.webp 2048w" sizes="100vw" width="2048" height="1536">
+      <source media="(orientation: portrait) and (max-width: 1100px)" srcset="img/hero-gw-1152.webp 1152w, img/hero-gw-1536.webp 1536w" sizes="100vw" width="1536" height="2654">
       <img src="img/hero-room-1920.webp" srcset="img/hero-room-960.webp 960w, img/hero-room-1440.webp 1440w, img/hero-room-1920.webp 1920w, img/hero-room-2560.webp 2560w" sizes="100vw" width="1920" height="1280" fetchpriority="high"
            alt="The Executive Motor Carz showroom in Lake Forest: a green Porsche 911 GT3 among the cars on the floor under the red neon sign">
     </picture>
@@ -347,17 +347,17 @@
   </section>
 
   <!-- 4 · The visual break, carrying financing. The stage pins (position: sticky) while the page holds still for a beat,
-       then the reviews sheet rides up over it. Video: an AI animation of the client's own photo, a stand-in for real footage
-       (PROVENANCE.md). It loads only near the viewport, pauses off screen, never autoplays under reduced motion. -->
+       then the reviews sheet rides up over it. Video: a slow camera push on the client's own photo (image 1.png, GT3 RS under the sign), made
+       with ffmpeg, no AI. It loads only near the viewport, pauses off screen, never autoplays under reduced motion. -->
   <div class="vb" id="financing">
     <section class="vb__stage" aria-labelledby="fin-h">
       <picture class="vb__poster">
-        <source media="(orientation: portrait) and (max-width: 767px)" srcset="img/vb-poster-tall.webp" width="720" height="1280">
-        <img src="img/vb-poster.webp" width="1440" height="1152" alt="" loading="lazy" decoding="async">
+        <source media="(orientation: portrait) and (max-width: 767px)" srcset="img/vb-gt3rs-poster-tall.webp" width="720" height="1280">
+        <img src="img/vb-gt3rs-poster.webp?v=2" width="1440" height="900" alt="" loading="lazy" decoding="async">
       </picture>
       <video class="vb__video" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"
-             data-wide-webm="img/vb-loop.webm" data-wide-mp4="img/vb-loop.mp4"
-             data-tall-webm="img/vb-loop-tall.webm" data-tall-mp4="img/vb-loop-tall.mp4"></video>
+             data-wide-webm="img/vb-gt3rs.webm?v=2" data-wide-mp4="img/vb-gt3rs.mp4?v=2"
+             data-tall-webm="img/vb-gt3rs-tall.webm" data-tall-mp4="img/vb-gt3rs-tall.mp4"></video>
       <div class="vb__scrim" aria-hidden="true"></div>
       <div class="wrap vb__in">
         <div class="vb__copy">
@@ -405,13 +405,13 @@
     </div>
   </section>
 
-  <!-- 7 · About: a slim band over their own room (graded, prep_images.py band_grade): the client's snippet in one
+  <!-- 7 · About: a slim band over their own room (the client's IMG_6569, 2026-12-16): the client's snippet in one
        paragraph, one fact, one link. -->
   <section class="about" id="about" aria-labelledby="about-h">
     <picture class="about__bg">
-      <img src="img/about-band-1920.webp" srcset="img/about-band-1280.webp 1280w, img/about-band-1920.webp 1920w, img/about-band-2048.webp 2048w"
-           sizes="100vw" width="2048" height="900" loading="lazy" decoding="async"
-           alt="The Executive Motor Carz showroom: the red sign on the wall, a white Rivian and orange Lamborghinis on the floor (archive photo)">
+      <img src="img/about-room-1920.webp" srcset="img/about-room-1280.webp 1280w, img/about-room-1920.webp 1920w, img/about-room-2560.webp 2560w"
+           sizes="100vw" width="2560" height="1707" loading="lazy" decoding="async"
+           alt="The Executive Motor Carz showroom: the red sign on the wall above a McLaren, a Porsche 911 GT3 and a Cayenne">
     </picture>
     <div class="about__scrim" aria-hidden="true"></div>
     <div class="wrap about__in">
@@ -513,7 +513,7 @@
           <a class="btn btn--line map__go" href="https://www.google.com/maps/dir/?api=1&amp;destination=13885+W+Polo+Trail+Dr+Lake+Forest+IL+60045">Directions <span aria-hidden="true">→</span></a>
         </div>
         <!-- the client's own photograph (client photos/onemore.png, Dec 2026): the room you are booking a showing in -->
-        <figure class="map__photo"><img src="img/visit-gt3-840.webp" srcset="img/visit-gt3-560.webp 560w, img/visit-gt3-840.webp 840w, img/visit-gt3-1125.webp 1125w" sizes="(min-width: 1024px) 300px, 100vw" width="1125" height="1393" loading="lazy" decoding="async" alt="A grey Porsche 911 GT3 with blue wheels in the Executive Motor Carz showroom, under the red neon sign"></figure>
+        <figure class="map__photo"><img src="img/visit-floor-840.webp" srcset="img/visit-floor-560.webp 560w, img/visit-floor-840.webp 840w, img/visit-floor-1125.webp 1125w" sizes="(min-width: 1024px) 300px, 100vw" width="1125" height="1392" loading="lazy" decoding="async" alt="The Executive Motor Carz showroom floor: a yellow Ford GT and a Lamborghini Aventador under the mezzanine"></figure>
         </div>
       </div>
     </div>
