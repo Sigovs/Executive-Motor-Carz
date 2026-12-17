@@ -387,8 +387,10 @@
     const n = words.length;
     const span = 82;                                   // % of the pin the words take; the rest lands the fact line
     words.forEach((w, i) => {
-      w.style.setProperty('--a', `${((i / n) * span).toFixed(2)}%`);
-      w.style.setProperty('--b', `${(((i + 1) / n) * span).toFixed(2)}%`);
+      // each word lights over a window about four words wide, so neighbours overlap and the light rolls, not steps
+      const k = 4;
+      w.style.setProperty('--a', `${((i / (n + k - 1)) * span).toFixed(2)}%`);
+      w.style.setProperty('--b', `${(((i + k) / (n + k - 1)) * span).toFixed(2)}%`);
     });
     // two stalls must not sit back to back: if the reviews sheet leaves less than a screen of ordinary scroll between
     // the break and this pin, the pin shortens in proportion (never below 40svh)

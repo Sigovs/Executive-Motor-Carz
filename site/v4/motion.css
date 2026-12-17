@@ -328,7 +328,7 @@ html.m-hero-go .hero .ctas > :nth-child(2) { animation: m-rise-in var(--m-dur-he
 .about.m-scrub .about__fact { animation: m-fact linear both; animation-timeline: --m-about; animation-range: contain 84% contain 98%; }
 /* unlit words stay at .45 (3:1+ over the brighter photo, measured by the designer); each word also lifts a fraction of
    an em as it lights, so the reveal reads as words arriving, not only a change of grey */
-@keyframes m-word { from { opacity: .45; translate: 0 .14em; } to { opacity: 1; translate: none; } }
+@keyframes m-word { from { opacity: .45; translate: 0 .1em; animation-timing-function: cubic-bezier(.33, 0, .2, 1); } to { opacity: 1; translate: none; } }
 @keyframes m-fact { from { opacity: 0; transform: translate3d(0, var(--m-rise), 0); visibility: hidden; } 1% { visibility: visible; } to { opacity: 1; transform: none; visibility: visible; } }   /* not clickable or focusable before it appears */
 
 /* ---------- the filter (view transition): leavers go first, the rest move, newcomers arrive last */
